@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { BlogPost, SINGAPORE_ARTICLE } from '../data/blogData';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface SingaporeTravelGuideArticlePageProps {
   post?: BlogPost;
@@ -921,6 +922,27 @@ export const SingaporeTravelGuideArticlePage: React.FC<SingaporeTravelGuideArtic
               </p>
             </div>
           </div>
+
+          <div className="pt-2 flex flex-wrap gap-3">
+            <a
+              href={buildAgodaSearchUrl({ destination: 'Singapore' })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-[#0969E8] hover:bg-[#0759c5] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-xs"
+            >
+              <Building2 className="w-4 h-4" />
+              <span>Search Singapore Hotels on Agoda</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => onNavigate('hotels')}
+              className="inline-flex items-center gap-1.5 bg-[#EAF2FB] hover:bg-[#dbeafe] text-[#0969E8] text-xs font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+            >
+              <span>Explore Travel DuurDesh Hotels</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </section>
 
         {/* Section 8: Flexible 3-Day Itinerary */}
@@ -1197,6 +1219,16 @@ export const SingaporeTravelGuideArticlePage: React.FC<SingaporeTravelGuideArtic
               >
                 Search Flights to Singapore (SIN)
               </button>
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Singapore' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#FFB800] text-[#071B49] hover:bg-[#eab308] transition-colors shadow-sm"
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Search Singapore Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <button
                 type="button"
                 onClick={() => onNavigate('tools')}

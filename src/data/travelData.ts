@@ -10,6 +10,7 @@ import {
 import baliImg from '../assets/images/bali_temple_lake_1787600775047.jpg';
 import swissAlpsImg from '../assets/images/swiss_alps_train_1787600789746.jpg';
 import santoriniDealImg from '../assets/images/deal_santorini_greece_1787600757995.jpg';
+import { buildAgodaSearchUrl } from './affiliateConfig';
 
 export const CURRENCIES: Record<string, CurrencyConfig> = {
   USD: { code: 'USD', symbol: '$', rateToUSD: 1.0 },
@@ -42,8 +43,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
     highlights: ['Masjid al-Haram Courtyards', 'Direct Kaaba Courtyard Views', 'Jabal al-Nour & Hira Cave Excursion', 'Zamzam Spring Access & Historic Ziyarat'],
     bestTimeToVisit: 'Year-round (cooler months: Nov – Feb)',
     affiliateCategory: 'hotels',
-    partnerName: 'Booking.com & Aviasales',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=Makkah',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'Makkah' }),
     coordinates: { lat: 21.3891, lng: 39.8579 }
   },
   {
@@ -62,8 +63,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
     highlights: ['Al-Masjid an-Nabawi & Rawdah ash-Sharifah', 'Masjid Quba (First Mosque in Islam)', 'Mount Uhud Historic Battle Site', 'Authentic Ajwa Date Markets'],
     bestTimeToVisit: 'Oct – Mar',
     affiliateCategory: 'hotels',
-    partnerName: 'Booking.com & Aviasales',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=Madinah',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'Madinah' }),
     coordinates: { lat: 24.5247, lng: 39.5692 }
   },
   {
@@ -82,8 +83,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
     highlights: ["Hegra (Mada'in Salih) Nabataean Tombs", 'Mirrored Maraya Hall & Ashar Valley', 'Elephant Rock (Jabal AlFil) Sunset Lounge', 'AlUla Old Town & Ancient Dadan Inscriptions'],
     bestTimeToVisit: 'Oct – Apr',
     affiliateCategory: 'hotels',
-    partnerName: 'Booking.com Stays',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=AlUla',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'AlUla' }),
     coordinates: { lat: 26.6167, lng: 37.9167 }
   },
   {
@@ -102,8 +103,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
     highlights: ['Burj Khalifa Sky Deck Observation', 'Red Dunes Desert Safari & BBQ Dinner', 'Dubai Marina Luxury Sunset Dhow Cruise', 'Museum of the Future Interactive Entry'],
     bestTimeToVisit: 'Nov – Apr',
     affiliateCategory: 'hotels',
-    partnerName: 'Booking.com & Aviasales',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=Dubai',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'Dubai' }),
     coordinates: { lat: 25.2048, lng: 55.2708 }
   },
   {
@@ -122,8 +123,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
     highlights: ['Hagia Sophia & Sultanahmet Blue Mosque', 'Bosphorus Sunset Sightseeing Cruise', 'Historic Grand Bazaar Spice Market', 'Topkapi Palace Ottoman Relics Tour'],
     bestTimeToVisit: 'Apr – May & Sep – Nov',
     affiliateCategory: 'hotels',
-    partnerName: 'Booking.com & Aviasales',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=Istanbul',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'Istanbul' }),
     coordinates: { lat: 41.0082, lng: 28.9784 }
   },
   {
@@ -142,8 +143,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
     highlights: ['Petronas Twin Towers Skybridge View', 'Batu Caves Limestone Temple Excursion', 'Jalan Alor Halal Street Food Trail', 'Bukit Bintang Modern Shopping District'],
     bestTimeToVisit: 'Dec – Feb & May – Aug',
     affiliateCategory: 'hotels',
-    partnerName: 'Booking.com & Agoda',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=Kuala+Lumpur',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'Kuala Lumpur' }),
     coordinates: { lat: 3.1390, lng: 101.6869 }
   },
   {
@@ -162,8 +163,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
     highlights: ['17th-Century Mughal Lalbagh Fort', 'Pink Palace (Ahsan Manzil) Museum', 'Old Dhaka Authentic Kacchi Biryani Trail', 'Baitul Mukarram National Mosque Visit'],
     bestTimeToVisit: 'Nov – Feb (Mild Winter)',
     affiliateCategory: 'hotels',
-    partnerName: 'Booking.com & Aviasales',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=Dhaka',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'Dhaka' }),
     coordinates: { lat: 23.8103, lng: 90.4125 }
   },
   {
@@ -182,8 +183,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
     highlights: ['Westminster Abbey & Big Ben Walk', 'Tower Bridge & Thames River Stroll', 'British Museum & Free Galleries', 'Edgware Road & Whitechapel Halal Dining'],
     bestTimeToVisit: 'May – Sep',
     affiliateCategory: 'hotels',
-    partnerName: 'Booking.com & Aviasales',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=London',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'London' }),
     coordinates: { lat: 51.5074, lng: -0.1278 }
   },
   {
@@ -202,8 +203,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
     highlights: ['Central Park & Fifth Avenue Stroll', 'Top of the Rock Skyline Observation', 'Times Square & Broadway Theatres', 'Famous NYC Halal Carts & Midtown Dining'],
     bestTimeToVisit: 'Apr – Jun & Sep – Nov',
     affiliateCategory: 'hotels',
-    partnerName: 'Booking.com & Aviasales',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=New+York',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'New York' }),
     coordinates: { lat: 40.7128, lng: -74.0060 }
   }
 ];
@@ -226,8 +227,8 @@ export const FEATURED_DEALS: TravelDeal[] = [
     inclusions: ['4-Star Cliffside Resort', 'Daily Breakfast Buffet', 'Sunset Catamaran Cruise', 'Ferry Transfers Included'],
     accommodationType: 'Boutique Caldera Suites',
     validUntil: 'Limited Summer Season',
-    partnerName: 'Expedia & Booking.com',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=Santorini',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'Santorini' }),
     coordinates: { lat: 36.3932, lng: 25.4615 }
   },
   {
@@ -247,8 +248,8 @@ export const FEATURED_DEALS: TravelDeal[] = [
     inclusions: ['Beachfront Luxury Resort', 'Phi Phi Speedboat Snorkel', 'Elephant Sanctuary Visit', 'Airport VIP Transfers'],
     accommodationType: '5-Star Oceanfront Villa',
     validUntil: 'Ends in 48 Hours',
-    partnerName: 'Agoda Stays',
-    affiliateUrl: 'https://www.agoda.com/search?city=Phuket',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'Phuket' }),
     coordinates: { lat: 7.8804, lng: 98.3923 }
   },
   {
@@ -268,8 +269,8 @@ export const FEATURED_DEALS: TravelDeal[] = [
     inclusions: ['7-Day JR Shinkansen Pass', 'Traditional Ryokan with Onsen', 'Guided Kyoto Bamboo Forest', 'English-Speaking Concierge'],
     accommodationType: 'Premium City Stays & Ryokan',
     validUntil: 'Autumn Booking Special',
-    partnerName: 'Viator & Booking.com',
-    affiliateUrl: 'https://www.booking.com/searchresults.html?ss=Tokyo',
+    partnerName: 'Agoda Hotels',
+    affiliateUrl: buildAgodaSearchUrl({ destination: 'Tokyo' }),
     coordinates: { lat: 35.0116, lng: 135.7681 }
   }
 ];
@@ -335,7 +336,7 @@ export const TRAVEL_CATEGORIES: TravelCategory[] = [
     accentColor: '#21B96F',
     description: 'Explore top-rated accommodations worldwide from boutique city sanctuaries to prime hotels located directly on the courtyards of Masjid al-Haram in Makkah and Al-Masjid an-Nabawi in Madinah for effortless daily prayers.',
     features: ['Steps-away hotels near Holy Harams', 'Wheelchair-friendly family suites', 'Verified price-match partner comparisons'],
-    internalPlaceholder: 'See Hotels Page [Placeholder]'
+    internalPlaceholder: 'Search Hotels on Agoda'
   },
   {
     id: 'cat-umrah',
@@ -528,7 +529,7 @@ export const TRAVEL_ARTICLES: TravelArticle[] = [
       role: 'Affiliate Travel Analyst',
       avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80'
     },
-    content: `Travel affiliate networks connect you directly with premier booking engines. Learn how to compare aggregate prices across Skyscanner, Booking.com, and Expedia without paying extra hidden broker charges.`,
+    content: `Travel affiliate networks connect you directly with premier booking engines. Learn how to compare aggregate prices across Skyscanner, Agoda, and Expedia without paying extra hidden broker charges.`,
     tags: ['Deals', 'Hacks', 'Savings']
   }
 ];
@@ -570,7 +571,7 @@ export const TESTIMONIALS: Testimonial[] = [
     location: 'Toronto, Canada',
     trip: 'Japan Golden Route Discovery',
     rating: 5,
-    comment: 'I love how clean and intuitive the interface is. You find genuine deals from trusted providers like Booking.com and Viator without having to sift through spammy popups.',
+    comment: 'I love how clean and intuitive the interface is. You find genuine deals from trusted providers like Agoda and Viator without having to sift through spammy popups.',
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80',
     date: 'Trip completed June 2026'
   }

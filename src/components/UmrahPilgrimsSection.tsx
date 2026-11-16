@@ -11,8 +11,10 @@ import {
   Info,
   Calendar,
   Sparkles,
-  BookOpen
+  BookOpen,
+  ExternalLink
 } from 'lucide-react';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface UmrahPilgrimsSectionProps {
   onOpenGuideModal?: (topic: string) => void;
@@ -254,9 +256,17 @@ export const UmrahPilgrimsSection: React.FC<UmrahPilgrimsSectionProps> = ({
                       <p className="text-xs text-[#CBD5E1] mt-2 leading-relaxed">{hotel.highlights}</p>
                     </div>
                     <div className="pt-3 border-t border-white/10">
-                      <span className="text-[11px] font-semibold text-white/70">
-                        Internal Placeholder: [See Hotels Page]
-                      </span>
+                      <a
+                        href={buildAgodaSearchUrl({
+                          destination: hotel.name.toLowerCase().includes('madinah') ? 'Madinah' : 'Makkah'
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4DA3FF] hover:text-white transition-colors"
+                      >
+                        <span>Check Hotels on Agoda</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
                     </div>
                   </div>
                 ))}
@@ -326,6 +336,16 @@ export const UmrahPilgrimsSection: React.FC<UmrahPilgrimsSectionProps> = ({
           >
             <span>Browse Makkah & Madinah Hotels</span>
           </button>
+
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 bg-[#FFB800] hover:bg-[#e5a600] text-[#071B49] font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-colors"
+          >
+            <span>Book Umrah Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
       </div>
     </section>

@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { BlogPost, ISTANBUL_ARTICLE } from '../data/blogData';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface IstanbulTravelGuideArticlePageProps {
   post?: BlogPost;
@@ -689,7 +690,17 @@ export const IstanbulTravelGuideArticlePage: React.FC<IstanbulTravelGuideArticle
             </div>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <a
+              href={buildAgodaSearchUrl({ destination: 'Istanbul' })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#0969E8] text-white hover:bg-[#0756C2] transition-colors cursor-pointer shadow-xs"
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span>Search Istanbul Hotels on Agoda</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-85" />
+            </a>
             <button
               type="button"
               onClick={() => onNavigate('hotels')}
@@ -987,6 +998,16 @@ export const IstanbulTravelGuideArticlePage: React.FC<IstanbulTravelGuideArticle
               >
                 Search Flights to Istanbul
               </button>
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Istanbul' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#FF8A2A] hover:bg-[#e67519] text-white transition-colors cursor-pointer shadow-sm"
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Search Istanbul Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-85" />
+              </a>
               <button
                 type="button"
                 onClick={() => onNavigate('tools')}

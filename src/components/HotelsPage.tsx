@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Building2,
   MapPin,
@@ -28,23 +28,192 @@ import {
   Wifi,
   Bus,
   Sparkle,
-  ExternalLink
+  ExternalLink,
+  ChevronDown
 } from 'lucide-react';
 import { CurrencyConfig } from '../types';
+import { buildAgodaSearchUrl, normalizeAgodaCityQuery } from '../data/affiliateConfig';
+import { getHotelResultsForCity, HotelCategory } from '../data/hotelSearchCatalog';
+import { LocationAutocompleteInput } from './LocationAutocompleteInput';
+import { DatePickerPopover } from './DatePickerPopover';
 
 interface HotelsPageProps {
   currency?: CurrencyConfig;
   onNavigate?: (pageId: string) => void;
 }
 
+const getFutureDateStr = (daysAhead: number): string => {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export const HotelsPage: React.FC<HotelsPageProps> = ({
   currency = { code: 'USD', symbol: '$', rateToUSD: 1 },
   onNavigate
 }) => {
-  // Interactive mock filter state for the Hotel Search Widget
-  const [searchCity, setSearchCity] = useState('Makkah');
-  const [hotelTypeFilter, setHotelTypeFilter] = useState<'all' | 'luxury' | 'budget' | 'family' | 'food'>('all');
+  // Interactive Hotel Search Widget state
+  const [searchCity, setSearchCity] = useState('Makkah, Saudi Arabia');
+  const [checkInDate, setCheckInDate] = useState(() => getFutureDateStr(7));
+  const [checkOutDate, setCheckOutDate] = useState(() => getFutureDateStr(12));
+  const [isFlexibleDates, setIsFlexibleDates] = useState(false);
+  const [adults, setAdults] = useState(2);
+  const [children, setChildren] = useState(0);
+  const [rooms, setRooms] = useState(1);
+  const [showGuestsDropdown, setShowGuestsDropdown] = useState(false);
   const [selectedDestinationTab, setSelectedDestinationTab] = useState<string>('makkah');
+  const [resultCategoryFilter, setResultCategoryFilter] = useState<'all' | HotelCategory>('all');
+  const [resultSortBy, setResultSortBy] = useState<'recommended' | 'price-low' | 'price-high' | 'rating'>('recommended');
+  const [submittedSearch, setSubmittedSearch] = useState<{
+    destination: string;
+    cityLabel: string;
+    checkIn: string;
+    checkOut: string;
+    isFlexible: boolean;
+    adults: number;
+    children: number;
+    rooms: number;
+    nights: number;
+    agodaUrl: string;
+  } | null>(null);
+  const guestsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (guestsRef.current && !guestsRef.current.contains(e.target as Node)) {
+        setShowGuestsDropdown(false);
+      }
+    };
+    if (showGuestsDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showGuestsDropdown]);
+
+  const calculateNights = (start: string, end: string): number => {
+    if (!start || !end) return 1;
+    const s = new Date(start);
+    const e = new Date(end);
+    const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
+    return diff > 0 ? diff : 1;
+  };
+
+  const formatShortDate = (dateStr: string): string => {
+    if (!dateStr) return 'Flexible';
+    const parts = dateStr.split('-').map(Number);
+    if (parts.length !== 3) return dateStr;
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+
+  const currentSearchAgodaUrl = buildAgodaSearchUrl({
+    destination: searchCity.trim() || 'Makkah, Saudi Arabia',
+    checkIn: checkInDate,
+    checkOut: checkOutDate,
+    adults,
+    children,
+    rooms
+  });
+
+  // Live-sync already-populated results whenever user changes city, dates, guests, or rooms
+  useEffect(() => {
+    if (!submittedSearch) return;
+    const trimmedInput = searchCity.trim();
+    if (!trimmedInput) return;
+
+    const cleanCity = normalizeAgodaCityQuery(trimmedInput);
+    if (!cleanCity) return;
+
+    const nights = calculateNights(checkInDate, checkOutDate);
+    const agodaUrl = buildAgodaSearchUrl({
+      destination: trimmedInput,
+      checkIn: checkInDate,
+      checkOut: checkOutDate,
+      adults,
+      children,
+      rooms
+    });
+
+    setSubmittedSearch((prev) => {
+      if (!prev) return null;
+      if (
+        prev.destination === trimmedInput &&
+        prev.checkIn === checkInDate &&
+        prev.checkOut === checkOutDate &&
+        prev.isFlexible === isFlexibleDates &&
+        prev.adults === adults &&
+        prev.children === children &&
+        prev.rooms === rooms &&
+        prev.nights === nights &&
+        prev.agodaUrl === agodaUrl
+      ) {
+        return prev;
+      }
+      return {
+        destination: trimmedInput,
+        cityLabel: cleanCity,
+        checkIn: checkInDate,
+        checkOut: checkOutDate,
+        isFlexible: isFlexibleDates,
+        adults,
+        children,
+        rooms,
+        nights,
+        agodaUrl
+      };
+    });
+  }, [searchCity, checkInDate, checkOutDate, isFlexibleDates, adults, children, rooms, submittedSearch]);
+
+  const handleTriggerHotelSearch = (scrollAfter = true, overrideCity?: string) => {
+    const targetInput = (overrideCity ?? searchCity).trim() || 'Makkah, Saudi Arabia';
+    if (overrideCity !== undefined) {
+      setSearchCity(overrideCity);
+    }
+
+    const cleanCity = normalizeAgodaCityQuery(targetInput) || 'Makkah';
+    const nights = calculateNights(checkInDate, checkOutDate);
+    const agodaUrl = buildAgodaSearchUrl({
+      destination: targetInput,
+      checkIn: checkInDate,
+      checkOut: checkOutDate,
+      adults,
+      children,
+      rooms
+    });
+
+    const matchedHub = popularHotelDestinations.find((d) =>
+      cleanCity.toLowerCase().includes(d.city.toLowerCase()) ||
+      targetInput.toLowerCase().includes(d.city.toLowerCase())
+    );
+    if (matchedHub) {
+      setSelectedDestinationTab(matchedHub.id);
+    }
+
+    setResultCategoryFilter('all');
+    setSubmittedSearch({
+      destination: targetInput,
+      cityLabel: cleanCity,
+      checkIn: checkInDate,
+      checkOut: checkOutDate,
+      isFlexible: isFlexibleDates,
+      adults,
+      children,
+      rooms,
+      nights,
+      agodaUrl
+    });
+
+    if (scrollAfter) {
+      setTimeout(() => {
+        const el = document.getElementById('hotel-search-results');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  };
 
   // Convert USD price to current selected currency
   const formatPrice = (usdAmount: number) => {
@@ -68,7 +237,7 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
       bestNeighborhoods: ['Abraj Al Bait (Clock Towers)', 'Ajyad Street', 'Ibrahim Al Khalil Road', 'Aziziyah (with shuttle)'],
       travelTips: 'For elderly pilgrims or families with young children, choose hotels in the Abraj Al Bait or Jabal Omar complexes for direct courtyard access and private prayer audio links. Pilgrims on a budget can find exceptional value in Aziziyah or Kudai with 24/7 dedicated shuttle buses running straight to the Haram terminals.',
       highlights: ['Direct Kaaba & Haram courtyard views available', 'In-room audio broadcast of Haram Salah', 'Dedicated prayer halls connected to Haram', 'Walking distance to King Abdulaziz Gate'],
-      placeholderLink: '[See Hotels in Makkah]'
+      placeholderLink: buildAgodaSearchUrl({ destination: 'Makkah' })
     },
     {
       id: 'madinah',
@@ -85,7 +254,7 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
       bestNeighborhoods: ['Northern Central Area (Markaziyah Shamaliyah)', 'Southern Central Area (Markaziyah Janubiyah)', 'Quba Road'],
       travelTips: 'The Northern Central Area is the most coveted for its direct access to the women’s prayer gates (Gates 16–25) and proximity to the Rawdah entrance. Madinah is pedestrian-friendly; ensure your hotel is within the immediate ring road (King Faisal Road) to eliminate taxi waits during Fardh prayers.',
       highlights: ['Direct access to women and men prayer gates', 'Steps to Rawdah ash-Sharifah', 'Sumptuous Arabic & international halal breakfast buffets', 'Quiet, serene courtyard settings'],
-      placeholderLink: '[See Hotels in Madinah]'
+      placeholderLink: buildAgodaSearchUrl({ destination: 'Madinah' })
     },
     {
       id: 'dubai',
@@ -102,7 +271,7 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
       bestNeighborhoods: ['Downtown Dubai', 'Dubai Marina & JBR', 'Deira & Bur Dubai (Budget & Heritage)', 'Business Bay'],
       travelTips: 'Stay near a Dubai Metro Red Line station for fast, affordable, traffic-free access across the entire city. For authentic halal dining and traditional souks on a budget, historic Deira and Al Fahidi offer outstanding clean boutique hotels at half the cost of Marina beachfront properties.',
       highlights: ['World-renowned luxury and family resort facilities', '100% halal culinary environment across all hotels', 'Infinity pools with Burj Khalifa and Marina views', 'Seamless access to air-conditioned transit'],
-      placeholderLink: '[See Hotels in Dubai]'
+      placeholderLink: buildAgodaSearchUrl({ destination: 'Dubai' })
     },
     {
       id: 'istanbul',
@@ -119,7 +288,7 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
       bestNeighborhoods: ['Sultanahmet (Historic Heart)', 'Karaköy & Galata (Bohemian & Scenic)', 'Taksim & Beyoğlu', 'Beşiktaş & Bosphorus Strait'],
       travelTips: 'First-time visitors and cultural travelers should stay in Sultanahmet to walk to Hagia Sophia, the Blue Mosque, and the Grand Bazaar in under 10 minutes. For modern nightlife, contemporary art, and boutique cafés, choose Karaköy near the T1 tramway line.',
       highlights: ['Traditional Turkish breakfast (Kahvaltı) included at most stays', 'Stunning rooftop terraces overlooking the Bosphorus Strait', 'Centuries-old restored Ottoman mansion hotels', 'All dining establishments serve certified halal meat'],
-      placeholderLink: '[See Hotels in Istanbul]'
+      placeholderLink: buildAgodaSearchUrl({ destination: 'Istanbul' })
     },
     {
       id: 'kuala-lumpur',
@@ -136,7 +305,7 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
       bestNeighborhoods: ['KLCC (Kuala Lumpur City Centre)', 'Bukit Bintang (Shopping & Halal Street Food)', 'Chinatown / Petaling Street', 'KL Sentral (Transit Hub)'],
       travelTips: 'Kuala Lumpur is universally acclaimed for offering the best 5-star hotel value in the world. You can routinely book luxury suites with skyline infinity pools for under $130 per night. If convenience for airport transit is your priority, pick KL Sentral for the 28-minute non-stop KLIA Ekspres train.',
       highlights: ['Unmatched value for 5-star international luxury brands', 'Rooftop infinity pools facing the illuminated Petronas Towers', 'Surrounded by verified halal Malaysian and Asian cuisine', 'Integrated covered pedestrian walkways throughout downtown'],
-      placeholderLink: '[See Hotels in Kuala Lumpur]'
+      placeholderLink: buildAgodaSearchUrl({ destination: 'Kuala Lumpur' })
     },
     {
       id: 'dhaka',
@@ -153,7 +322,7 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
       bestNeighborhoods: ['Gulshan 1 & 2 (Diplomatic & Expat Hub)', 'Banani (Trendy Dining & Boutiques)', 'Uttara (Closest to Airport)', 'Dhanmondi (Cultural Quarter)'],
       travelTips: 'Traffic in Dhaka can be dense; always book a hotel in the specific zone where your meetings or sightseeing will take place. For international visitors, business travelers, and diaspora families, Gulshan and Banani provide the highest security, backup power generators, high-speed Wi-Fi, and hundreds of authentic halal restaurants.',
       highlights: ['High-security diplomatic residential zones', 'Warm Bangladeshi hospitality with lavish breakfast buffets', 'Immediate proximity to traditional biryani houses & artisan shops', 'Full airport transfer and business concierge services'],
-      placeholderLink: '[See Hotels in Dhaka]'
+      placeholderLink: buildAgodaSearchUrl({ destination: 'Dhaka' })
     },
     {
       id: 'london',
@@ -170,7 +339,7 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
       bestNeighborhoods: ['Paddington & Marylebone (Near Edgware Rd Halal Dining)', 'South Kensington (Museum Quarter)', 'Bloomsbury & King’s Cross', 'Westminster & Covent Garden'],
       travelTips: 'Look for hotels within a 5-minute walk of an Underground (Tube) station in Zone 1 or 2. Muslim travelers frequently favor Paddington, Bayswater, and Marylebone due to the abundant concentration of halal Lebanese, Persian, and Indian dining along nearby Edgware Road and Queensway.',
       highlights: ['Historic Victorian and Georgian architecture', 'Unrivaled public transit connectivity via London Underground', 'Abundant halal dining options in central boroughs', 'Walking distance to Hyde Park, British Museum & Oxford Street'],
-      placeholderLink: '[See Hotels in London]'
+      placeholderLink: buildAgodaSearchUrl({ destination: 'London' })
     },
     {
       id: 'new-york',
@@ -187,7 +356,7 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
       bestNeighborhoods: ['Midtown Manhattan (Times Square, Grand Central)', 'Upper West Side (Peaceful, Family-Friendly, Near Central Park)', 'Lower East Side & SoHo', 'Long Island City, Queens (Budget & 1 Subway Stop to Manhattan)'],
       travelTips: 'Hotel rooms in Manhattan are notoriously compact. If traveling with family, verify square footage or consider Long Island City across the East River for larger rooms at 30–40% lower rates with only a 10-minute subway commute into Grand Central or Times Square. Always account for mandatory New York resort/facility fees.',
       highlights: ['Iconic Manhattan skyline and Central Park views', '24/7 Subway access just steps from your lobby', 'World-famous halal street food carts (Halal Guys, King of Falafel)', 'Direct access to Broadway theaters, Fifth Avenue & MoMA'],
-      placeholderLink: '[See Hotels in New York]'
+      placeholderLink: buildAgodaSearchUrl({ destination: 'New York' })
     }
   ];
 
@@ -262,6 +431,30 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
                 </div>
               </div>
             </div>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                href={currentSearchAgodaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#0969E8] hover:bg-[#0759c5] text-white font-bold text-xs sm:text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-blue-600/30 transition-all"
+              >
+                <Search className="w-4 h-4" />
+                <span>Search Hotels on Agoda</span>
+                <ExternalLink className="w-4 h-4 opacity-85" />
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById('popular-destinations-section');
+                  el?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm px-5 py-3.5 rounded-xl border border-white/20 transition-all cursor-pointer"
+              >
+                <span>Browse Destination Guides</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -318,83 +511,478 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
             </div>
           </div>
 
-          {/* Explicit Placeholder as instructed by User: "[Insert Hotel Search Widget Here]" */}
-          <div className="bg-[#F8FAFC] border-2 border-dashed border-[#BCD3F7] rounded-2xl p-6 sm:p-8 text-center space-y-4">
+          {/* Live Agoda Hotel Search Integration */}
+          <div className="bg-[#F8FAFC] border border-[#BCD3F7] rounded-2xl p-6 sm:p-8 text-center space-y-4">
             <div className="inline-flex items-center gap-2 bg-[#0969E8]/10 text-[#0969E8] font-bold text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-full">
               <SlidersHorizontal className="w-4 h-4" />
-              <span>Affiliate-Ready Search Engine Placement</span>
+              <span>Official Hotel Search • Agoda Partner</span>
             </div>
 
             <div className="max-w-xl mx-auto space-y-2">
-              <p className="text-lg sm:text-xl font-bold text-[#071B49] font-mono">
-                [Insert Hotel Search Widget Here]
+              <p className="text-lg sm:text-xl font-bold text-[#071B49] font-syncopate">
+                Search Worldwide Hotels on Agoda
               </p>
               <p className="text-xs text-[#5E6B82] leading-relaxed">
-                Connect your preferred hotel metasearch engine (such as Booking.com, Agoda, or Expedia partner widgets) directly into this module. Travelers can filter by city, check-in dates, guest counts, budget tiers, and distance to Holy Harams.
+                Select a destination below to read our neighborhood guide or launch live room availability and instant member pricing on Agoda.
               </p>
             </div>
 
-            {/* Interactive Functional Preview of the Hotel Filter Controls */}
-            <div className="max-w-4xl mx-auto bg-white rounded-2xl p-4 shadow-sm border border-gray-200 text-left">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div>
-                  <label className="block text-[11px] font-bold text-[#5E6B82] uppercase mb-1">Destination</label>
-                  <div className="flex items-center gap-2 bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2.5">
-                    <MapPin className="w-4 h-4 text-[#0969E8] shrink-0" />
-                    <select
-                      value={searchCity}
-                      onChange={(e) => setSearchCity(e.target.value)}
-                      className="bg-transparent font-semibold text-[#101C36] focus:outline-none w-full"
-                    >
-                      <option value="Makkah">Makkah, Saudi Arabia</option>
-                      <option value="Madinah">Madinah, Saudi Arabia</option>
-                      <option value="Dubai">Dubai, UAE</option>
-                      <option value="Istanbul">Istanbul, Turkey</option>
-                      <option value="Kuala Lumpur">Kuala Lumpur, Malaysia</option>
-                      <option value="Dhaka">Dhaka, Bangladesh</option>
-                      <option value="London">London, UK</option>
-                      <option value="New York">New York, USA</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-[#5E6B82] uppercase mb-1">Check-in / Check-out</label>
-                  <div className="flex items-center gap-2 bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2.5">
-                    <Calendar className="w-4 h-4 text-[#0969E8] shrink-0" />
-                    <span className="font-medium text-[#101C36]">Next 7 Days (Flexible)</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-[#5E6B82] uppercase mb-1">Guests & Rooms</label>
-                  <div className="flex items-center gap-2 bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2.5">
-                    <Users className="w-4 h-4 text-[#0969E8] shrink-0" />
-                    <span className="font-medium text-[#101C36]">2 Adults • 1 Room</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-[#5E6B82] uppercase mb-1">Search Action</label>
+            {/* Interactive Functional Hotel Search Controls */}
+            <div className="max-w-5xl mx-auto bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 text-left space-y-3">
+              {/* Date Mode Toggle & Quick City Sync */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100 text-xs">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-bold text-[#071B49]">Date Preference:</span>
                   <button
-                    onClick={() => {
-                      const found = popularHotelDestinations.find(
-                        (d) => d.city.toLowerCase() === searchCity.toLowerCase()
-                      );
-                      if (found) {
-                        setSelectedDestinationTab(found.id);
-                        const el = document.getElementById('popular-destinations-section');
-                        el?.scrollIntoView({ behavior: 'smooth' });
-                      }
-                    }}
-                    className="w-full bg-[#0969E8] hover:bg-[#0759c5] text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+                    type="button"
+                    onClick={() => setIsFlexibleDates(false)}
+                    className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                      !isFlexibleDates
+                        ? 'bg-[#0969E8] text-white shadow-xs'
+                        : 'bg-[#F1F5F9] text-[#5E6B82] hover:text-[#071B49]'
+                    }`}
                   >
-                    <Search className="w-4 h-4" />
-                    <span>View Stays</span>
+                    Choose Exact Dates
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsFlexibleDates(true)}
+                    className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                      isFlexibleDates
+                        ? 'bg-[#0969E8] text-white shadow-xs'
+                        : 'bg-[#F1F5F9] text-[#5E6B82] hover:text-[#071B49]'
+                    }`}
+                  >
+                    Flexible Dates (±3 Days)
                   </button>
                 </div>
+
+                {popularHotelDestinations.find((d) =>
+                  searchCity.toLowerCase().includes(d.city.toLowerCase())
+                ) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const found = popularHotelDestinations.find((d) =>
+                        searchCity.toLowerCase().includes(d.city.toLowerCase())
+                      );
+                      if (found) setSelectedDestinationTab(found.id);
+                      const el = document.getElementById('popular-destinations-section');
+                      el?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0969E8] hover:underline cursor-pointer"
+                  >
+                    <Compass className="w-3.5 h-3.5" />
+                    <span>View Destination Neighborhood Tips</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 text-xs items-end">
+                {/* Destination Search */}
+                <div className="lg:col-span-4 relative">
+                  <LocationAutocompleteInput
+                    label="Destination"
+                    value={searchCity}
+                    onChange={(val) => {
+                      setSearchCity(val);
+                      const found = popularHotelDestinations.find((d) =>
+                        val.toLowerCase().includes(d.city.toLowerCase())
+                      );
+                      if (found) setSelectedDestinationTab(found.id);
+                    }}
+                    onSelectLocation={(selectedVal) => {
+                      handleTriggerHotelSearch(false, selectedVal);
+                    }}
+                    placeholder="Type any city worldwide (e.g. Dubai, London, Makkah)"
+                    isDestination={true}
+                    type="hotels"
+                  />
+                </div>
+
+                {/* Interactive Check-in & Check-out Calendars */}
+                <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <DatePickerPopover
+                    label={isFlexibleDates ? 'Check-in (±3d)' : 'Check-in'}
+                    value={checkInDate}
+                    onChange={(newDate) => {
+                      setCheckInDate(newDate);
+                      if (checkOutDate && checkOutDate <= newDate) {
+                        const parts = newDate.split('-').map(Number);
+                        const next = new Date(parts[0], parts[1] - 1, parts[2]);
+                        next.setDate(next.getDate() + 3);
+                        const nextStr = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+                        setCheckOutDate(nextStr);
+                      }
+                    }}
+                  />
+
+                  <DatePickerPopover
+                    label={isFlexibleDates ? 'Check-out (±3d)' : 'Check-out'}
+                    value={checkOutDate}
+                    minDate={checkInDate}
+                    onChange={(newDate) => setCheckOutDate(newDate)}
+                  />
+                </div>
+
+                {/* Guests & Rooms Selector */}
+                <div className="lg:col-span-2 relative" ref={guestsRef}>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5E6B82] mb-1">
+                    Guests & Rooms
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowGuestsDropdown((prev) => !prev)}
+                    className="w-full flex items-center justify-between p-3 rounded-xl border border-[#E2E8F0] hover:border-[#0969E8] bg-[#F8FAFC] text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-1.5 truncate">
+                      <Users className="w-4 h-4 text-[#0969E8] shrink-0" />
+                      <span className="text-xs sm:text-sm font-semibold text-[#101C36] truncate">
+                        {adults + children} Guests, {rooms} Rm
+                      </span>
+                    </div>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#5E6B82] shrink-0" />
+                  </button>
+
+                  {showGuestsDropdown && (
+                    <div className="absolute top-full right-0 w-64 mt-1.5 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 z-50 space-y-3 animate-fadeIn">
+                      <div className="flex items-center justify-between text-xs pb-2 border-b border-gray-100">
+                        <div>
+                          <span className="font-bold text-[#101C36] block">Adults</span>
+                          <span className="text-[10px] text-gray-500">Age 18+</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setAdults(Math.max(1, adults - 1))}
+                            className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold flex items-center justify-center text-sm cursor-pointer"
+                          >
+                            -
+                          </button>
+                          <span className="w-4 text-center font-bold text-xs">{adults}</span>
+                          <button
+                            type="button"
+                            onClick={() => setAdults(adults + 1)}
+                            className="w-7 h-7 rounded-full bg-blue-100 hover:bg-blue-200 text-[#0969E8] font-bold flex items-center justify-center text-sm cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs pb-2 border-b border-gray-100">
+                        <div>
+                          <span className="font-bold text-[#101C36] block">Children</span>
+                          <span className="text-[10px] text-gray-500">Age 0–17</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setChildren(Math.max(0, children - 1))}
+                            className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold flex items-center justify-center text-sm cursor-pointer"
+                          >
+                            -
+                          </button>
+                          <span className="w-4 text-center font-bold text-xs">{children}</span>
+                          <button
+                            type="button"
+                            onClick={() => setChildren(children + 1)}
+                            className="w-7 h-7 rounded-full bg-blue-100 hover:bg-blue-200 text-[#0969E8] font-bold flex items-center justify-center text-sm cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs pb-2">
+                        <div>
+                          <span className="font-bold text-[#101C36] block">Rooms</span>
+                          <span className="text-[10px] text-gray-500">Accommodation</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setRooms(Math.max(1, rooms - 1))}
+                            className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold flex items-center justify-center text-sm cursor-pointer"
+                          >
+                            -
+                          </button>
+                          <span className="w-4 text-center font-bold text-xs">{rooms}</span>
+                          <button
+                            type="button"
+                            onClick={() => setRooms(rooms + 1)}
+                            className="w-7 h-7 rounded-full bg-blue-100 hover:bg-blue-200 text-[#0969E8] font-bold flex items-center justify-center text-sm cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setShowGuestsDropdown(false)}
+                        className="w-full bg-[#0969E8] text-white text-xs font-bold py-2 rounded-xl cursor-pointer"
+                      >
+                        Apply Selection
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Primary Search Hotels Button */}
+                <div className="lg:col-span-2">
+                  <a
+                    href={currentSearchAgodaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    id="hotels-page-search-btn"
+                    onClick={() => handleTriggerHotelSearch(true)}
+                    className="w-full h-[46px] bg-[#0969E8] hover:bg-[#0759c5] active:scale-[0.98] text-white font-bold text-sm px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition-all"
+                  >
+                    <Search className="w-4 h-4 shrink-0" />
+                    <span>Search Hotels</span>
+                  </a>
+                </div>
+              </div>
+              {/* Quick-Switch Popular Cities */}
+              <div className="pt-2 border-t border-gray-100 flex items-center gap-1.5 flex-wrap text-xs">
+                <span className="font-bold text-[#071B49] text-[11px] mr-1">
+                  Quick City Search:
+                </span>
+                {[
+                  { label: 'Makkah', full: 'Makkah, Saudi Arabia' },
+                  { label: 'Madinah', full: 'Madinah, Saudi Arabia' },
+                  { label: 'Dubai', full: 'Dubai, United Arab Emirates' },
+                  { label: 'Istanbul', full: 'Istanbul, Turkey' },
+                  { label: 'Kuala Lumpur', full: 'Kuala Lumpur, Malaysia' },
+                  { label: 'Singapore', full: 'Singapore, Singapore' },
+                  { label: 'Dhaka', full: 'Dhaka, Bangladesh' },
+                  { label: 'London', full: 'London, United Kingdom' },
+                  { label: 'New York', full: 'New York, United States' },
+                  { label: 'Bangkok', full: 'Bangkok, Thailand' }
+                ].map((quick) => {
+                  const isActiveCity = normalizeAgodaCityQuery(searchCity).toLowerCase() === quick.label.toLowerCase();
+                  return (
+                    <button
+                      key={quick.label}
+                      type="button"
+                      onClick={() => handleTriggerHotelSearch(true, quick.full)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer border ${
+                        isActiveCity
+                          ? 'bg-[#0969E8] text-white border-[#0969E8] shadow-xs'
+                          : 'bg-[#F8FAFC] hover:bg-[#EAF2FB] text-[#1E293B] border-gray-200 hover:border-[#0969E8]/40'
+                      }`}
+                    >
+                      {quick.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+
+            {/* Populated Destination Hotel Results Panel */}
+            {submittedSearch && (() => {
+              const matchedHub = popularHotelDestinations.find((d) =>
+                submittedSearch.cityLabel.toLowerCase().includes(d.city.toLowerCase()) ||
+                submittedSearch.destination.toLowerCase().includes(d.city.toLowerCase())
+              );
+
+              const catalog = getHotelResultsForCity(
+                submittedSearch.destination,
+                matchedHub ? `${matchedHub.distanceInfo} — ${matchedHub.travelTips}` : undefined
+              );
+
+              const filteredListings = catalog.listings
+                .filter((item) => resultCategoryFilter === 'all' || item.category === resultCategoryFilter)
+                .sort((a, b) => {
+                  if (resultSortBy === 'price-low') return a.nightlyUsd - b.nightlyUsd;
+                  if (resultSortBy === 'price-high') return b.nightlyUsd - a.nightlyUsd;
+                  if (resultSortBy === 'rating') return b.guestScore - a.guestScore;
+                  return 0;
+                });
+
+              return (
+                <div
+                  id="hotel-search-results"
+                  className="max-w-5xl mx-auto bg-white rounded-2xl border-2 border-[#0969E8]/25 shadow-md p-5 sm:p-6 text-left space-y-5 animate-fadeIn"
+                >
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+                    <div className="space-y-1">
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#21B96F]">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Search Populated • {catalog.listings.length} Stay Categories & Neighborhood Picks</span>
+                      </div>
+                      <h3 className="text-lg sm:text-xl font-extrabold text-[#071B49]">
+                        Hotel Options in {catalog.cityName}
+                      </h3>
+                      <p className="text-xs text-[#5E6B82]">
+                        {formatShortDate(submittedSearch.checkIn)} – {formatShortDate(submittedSearch.checkOut)} ({submittedSearch.nights} {submittedSearch.nights === 1 ? 'night' : 'nights'})
+                        {submittedSearch.isFlexible ? ' • Flexible Dates (±3 Days)' : ''} • {submittedSearch.adults + submittedSearch.children} Guests, {submittedSearch.rooms} {submittedSearch.rooms === 1 ? 'Room' : 'Rooms'}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setSubmittedSearch(null)}
+                        className="inline-flex items-center justify-center px-3.5 py-3 rounded-xl border border-gray-200 hover:border-gray-300 bg-white text-xs font-bold text-[#5E6B82] hover:text-[#071B49] transition-all cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                      <a
+                        href={submittedSearch.agodaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 bg-[#0969E8] hover:bg-[#0759c5] text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition-all"
+                      >
+                        <span>View All Live Hotels on Agoda</span>
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Destination Location Tip */}
+                  <div className="bg-[#F8FAFC] rounded-xl p-3.5 border border-gray-200 text-xs text-[#475569] flex items-start gap-2.5">
+                    <MapPin className="w-4 h-4 text-[#0969E8] shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="text-[#071B49]">
+                        {matchedHub ? matchedHub.title : `Where to Stay in ${catalog.cityName}`}:
+                      </strong>{' '}
+                      {catalog.overviewTip}
+                    </div>
+                  </div>
+
+                  {/* Filter Tabs & Sort Bar */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                      {[
+                        { id: 'all', label: `All Stays (${catalog.listings.length})` },
+                        { id: 'luxury', label: '5-Star Luxury' },
+                        { id: 'midrange', label: '4-Star Mid-Range' },
+                        { id: 'family', label: 'Family Suites' },
+                        { id: 'budget', label: 'Budget & Value' }
+                      ].map((filterTab) => {
+                        const isActiveFilter = resultCategoryFilter === filterTab.id;
+                        return (
+                          <button
+                            key={filterTab.id}
+                            type="button"
+                            onClick={() => setResultCategoryFilter(filterTab.id as 'all' | HotelCategory)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                              isActiveFilter
+                                ? 'bg-[#071B49] text-white border-[#071B49] shadow-xs'
+                                : 'bg-[#F8FAFC] hover:bg-[#EAF2FB] text-[#5E6B82] hover:text-[#071B49] border-gray-200'
+                            }`}
+                          >
+                            {filterTab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[11px] font-bold text-[#5E6B82]">Sort:</span>
+                      <select
+                        value={resultSortBy}
+                        onChange={(e) =>
+                          setResultSortBy(e.target.value as 'recommended' | 'price-low' | 'price-high' | 'rating')
+                        }
+                        className="bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#071B49] focus:outline-none focus:border-[#0969E8] cursor-pointer"
+                      >
+                        <option value="recommended">Recommended</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="rating">Top Guest Score</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Populated Property Cards Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredListings.map((opt) => {
+                      const totalUsd = opt.nightlyUsd * submittedSearch.nights * submittedSearch.rooms;
+                      const badgeColorCls =
+                        opt.category === 'budget'
+                          ? 'bg-[#ECFDF5] text-[#15803D]'
+                          : opt.category === 'luxury'
+                          ? 'bg-[#FFF9EE] text-[#B45309]'
+                          : opt.category === 'family'
+                          ? 'bg-[#F3E8FF] text-[#7E22CE]'
+                          : 'bg-[#EAF2FB] text-[#0969E8]';
+
+                      return (
+                        <div
+                          key={opt.id}
+                          className="bg-[#F8FAFC] rounded-2xl p-4 border border-gray-200 flex flex-col justify-between space-y-3 hover:border-[#0969E8]/50 hover:shadow-sm transition-all"
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${badgeColorCls}`}>
+                                {opt.badge}
+                              </span>
+                              <div className="flex items-center gap-1 text-[11px] font-bold text-[#071B49]">
+                                <Star className="w-3.5 h-3.5 text-[#FFB800] fill-[#FFB800]" />
+                                <span>{opt.guestScore.toFixed(1)}</span>
+                                <span className="text-[#5E6B82] font-normal">• {opt.stars}★</span>
+                              </div>
+                            </div>
+
+                            <h4 className="text-sm font-bold text-[#071B49] leading-snug">
+                              {opt.name}
+                            </h4>
+
+                            <div className="text-[11px] text-[#0969E8] font-semibold flex items-center gap-1">
+                              <MapPin className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{opt.district} • {opt.distanceLabel}</span>
+                            </div>
+
+                            <p className="text-[11px] text-[#5E6B82] leading-relaxed">
+                              {opt.summary}
+                            </p>
+
+                            <div className="flex flex-wrap gap-1 pt-1">
+                              {opt.amenities.map((amenity, i) => (
+                                <span
+                                  key={i}
+                                  className="inline-flex items-center gap-1 bg-white border border-gray-200 text-[#1E293B] text-[10px] font-medium px-2 py-0.5 rounded-md"
+                                >
+                                  <CheckCircle2 className="w-3 h-3 text-[#21B96F] shrink-0" />
+                                  <span>{amenity}</span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-gray-200 flex items-center justify-between gap-2">
+                            <div>
+                              <div className="text-[10px] text-[#5E6B82]">
+                                Est. {formatPrice(opt.nightlyUsd)}/nt • {submittedSearch.nights} {submittedSearch.nights === 1 ? 'night' : 'nights'}, {submittedSearch.rooms} {submittedSearch.rooms === 1 ? 'rm' : 'rms'}
+                              </div>
+                              <div className="text-base font-extrabold text-[#071B49]">
+                                From {formatPrice(totalUsd)}
+                              </div>
+                            </div>
+                            <a
+                              href={submittedSearch.agodaUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 bg-[#0969E8] hover:bg-[#0759c5] text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors shrink-0"
+                            >
+                              <span>Book on Agoda</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <p className="text-[11px] text-[#5E6B82] text-center pt-1">
+                    Estimated benchmarks shown for trip planning in {currency.code}. Live room availability, exact taxes, and member rates are confirmed directly on Agoda.
+                  </p>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </section>
@@ -534,21 +1122,28 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
                   <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-gray-100">
                     <div className="flex flex-wrap items-center gap-2">
                       <a
-                        href={`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(dest.city)}`}
+                        href={buildAgodaSearchUrl({
+                          destination: dest.city,
+                          checkIn: checkInDate,
+                          checkOut: checkOutDate,
+                          adults,
+                          children,
+                          rooms
+                        })}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#0969E8] hover:bg-[#0759c5] text-white text-xs font-bold rounded-xl shadow-sm transition-all"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#0969E8] hover:bg-[#0759c5] text-white text-xs font-bold rounded-xl shadow-sm transition-all"
                       >
-                        <span>Check Rates in {dest.city}</span>
+                        <span>Check {dest.city} Hotels on Agoda</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                       <a
                         href={`https://www.aviasales.com/search?marker=737968&show_hotels=true&destination=${encodeURIComponent(dest.city)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#EAF2FB] hover:bg-[#d8e9fc] text-[#0969E8] text-xs font-bold rounded-xl transition-all"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-[#EAF2FB] hover:bg-[#d8e9fc] text-[#0969E8] text-xs font-bold rounded-xl transition-all"
                       >
-                        <span>Aviasales Stays (737968)</span>
+                        <span>Compare Flights & Stays</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>
@@ -592,11 +1187,25 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
                 <p className="text-[11px] text-gray-500 line-clamp-2">{d.distanceInfo}</p>
               </div>
 
-              <div className="pt-3 mt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+              <div className="pt-3 mt-3 border-t border-gray-100 flex items-center justify-between gap-2 text-xs">
                 <span className="text-gray-500 font-medium">From {d.priceRange.budget.split(' ')[0]}</span>
-                <span className="text-[#0969E8] font-bold flex items-center gap-0.5">
-                  Explore <ChevronRight className="w-3.5 h-3.5" />
-                </span>
+                <a
+                  href={buildAgodaSearchUrl({
+                    destination: d.city,
+                    checkIn: checkInDate,
+                    checkOut: checkOutDate,
+                    adults,
+                    children,
+                    rooms
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 bg-[#EAF2FB] hover:bg-[#0969E8] text-[#0969E8] hover:text-white font-bold px-2.5 py-1 rounded-lg transition-colors"
+                >
+                  <span>Book on Agoda</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
             </div>
           ))}
@@ -707,24 +1316,40 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
             </div>
           </div>
 
-          {/* Internal Pilgrim Navigation Placeholders */}
+          {/* Pilgrim Hotel Booking & Navigation Bar */}
           <div className="mt-12 bg-white/5 rounded-2xl p-6 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#FFB800]" />
-              <span className="text-white/80">Explore dedicated pilgrimage resources across Travel DuurDesh:</span>
+              <span className="text-white/80">Compare Haram-front stays or explore dedicated pilgrimage resources:</span>
             </div>
             <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={buildAgodaSearchUrl({
+                  destination: 'Makkah',
+                  checkIn: checkInDate,
+                  checkOut: checkOutDate,
+                  adults,
+                  children,
+                  rooms
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-[#FFB800] hover:bg-[#e5a600] text-[#071B49] px-4 py-2 rounded-xl font-bold transition-all"
+              >
+                <span>Search Makkah & Madinah Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <button
                 onClick={() => onNavigate?.('umrah')}
-                className="bg-[#0969E8] hover:bg-[#0759c5] text-white px-4 py-2 rounded-xl font-bold transition-all"
+                className="bg-[#0969E8] hover:bg-[#0759c5] text-white px-4 py-2 rounded-xl font-bold transition-all cursor-pointer"
               >
-                [Visit Umrah Guide]
+                Visit Umrah Guide
               </button>
               <button
                 onClick={() => onNavigate?.('flights')}
-                className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl font-bold transition-all"
+                className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl font-bold transition-all cursor-pointer"
               >
-                [See Flights Page]
+                See Flights Page
               </button>
             </div>
           </div>
@@ -772,8 +1397,16 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
               <p className="text-gray-600">Couples on romantic city breaks, multi-generation family celebrations, and pilgrims seeking seamless spiritual comfort.</p>
             </div>
             <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
-              <span className="text-gray-400 font-mono">[See Luxury Hotels]</span>
-              <span className="text-[#0969E8] font-bold">Explore Premium Stays</span>
+              <span className="text-[#5E6B82] font-semibold">Compare 5-Star Luxury Rates</span>
+              <a
+                href={currentSearchAgodaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-[#EAF2FB] hover:bg-[#0969E8] text-[#0969E8] hover:text-white font-bold px-3.5 py-2 rounded-xl transition-colors"
+              >
+                <span>See Luxury Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
 
@@ -800,8 +1433,16 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
               <p className="text-gray-600">Solo backpackers, students, remote digital nomads, and budget-conscious pilgrims prioritizing prayer time over room downtime.</p>
             </div>
             <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
-              <span className="text-gray-400 font-mono">[See Budget Hotels]</span>
-              <span className="text-[#0969E8] font-bold">Explore Affordable Stays</span>
+              <span className="text-[#5E6B82] font-semibold">Compare Best-Value Rooms</span>
+              <a
+                href={currentSearchAgodaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-[#EAF2FB] hover:bg-[#0969E8] text-[#0969E8] hover:text-white font-bold px-3.5 py-2 rounded-xl transition-colors"
+              >
+                <span>See Budget Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
 
@@ -828,8 +1469,16 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
               <p className="text-gray-600">Walking distance from major public parks, pedestrian plazas, and direct transit terminals (e.g., Kensington in London, Bukit Bintang in KL).</p>
             </div>
             <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
-              <span className="text-gray-400 font-mono">[See Family Hotels]</span>
-              <span className="text-[#0969E8] font-bold">Explore Family Suites</span>
+              <span className="text-[#5E6B82] font-semibold">Compare Spacious Family Suites</span>
+              <a
+                href={currentSearchAgodaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-[#EAF2FB] hover:bg-[#0969E8] text-[#0969E8] hover:text-white font-bold px-3.5 py-2 rounded-xl transition-colors"
+              >
+                <span>See Family Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
 
@@ -855,14 +1504,22 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
               <div className="font-semibold text-[#071B49]">Hotels Near Famous Food Streets:</div>
               <p className="text-gray-600">Karaköy and Eminönü in Istanbul, Jalan Alor in Kuala Lumpur, Edgware Road in London, and Nazira Bazaar in Old Dhaka.</p>
             </div>
-            <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
-              <span className="text-gray-400 font-mono">[See Foodie Hotels]</span>
+            <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-2 text-xs">
               <button
                 onClick={() => onNavigate?.('food')}
-                className="text-[#0969E8] font-bold hover:underline"
+                className="text-[#5E6B82] hover:text-[#0969E8] font-bold hover:underline cursor-pointer"
               >
-                [Explore Food & Travel Guides]
+                Explore Food & Travel Guides
               </button>
+              <a
+                href={currentSearchAgodaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-[#EAF2FB] hover:bg-[#0969E8] text-[#0969E8] hover:text-white font-bold px-3.5 py-2 rounded-xl transition-colors"
+              >
+                <span>See Foodie Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
         </div>
@@ -1037,12 +1694,21 @@ export const HotelsPage: React.FC<HotelsPageProps> = ({
           </p>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a
+              href={currentSearchAgodaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto bg-[#FF8A2A] hover:bg-[#e6751c] text-white font-bold text-sm px-8 py-4 rounded-xl shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2 transition-all"
+            >
+              <span>Search Hotels on Agoda</span>
+              <ExternalLink className="w-4 h-4" />
+            </a>
             <button
               onClick={() => {
                 const el = document.getElementById('popular-destinations-section');
                 el?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="w-full sm:w-auto bg-[#FF8A2A] hover:bg-[#e6751c] text-white font-bold text-sm px-8 py-4 rounded-xl shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full sm:w-auto bg-white text-[#071B49] hover:bg-[#F3F8FF] font-bold text-sm px-8 py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <span>Explore Hotel Destinations</span>
               <ArrowRight className="w-4 h-4" />

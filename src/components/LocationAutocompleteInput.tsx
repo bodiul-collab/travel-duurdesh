@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { MapPin, X, Check, Globe, ChevronDown, Loader2 } from 'lucide-react';
+import { MapPin, X, Check, Globe, ChevronDown, Loader2, Building2 } from 'lucide-react';
 import {
   searchAirports,
   AirportOption,
@@ -23,17 +23,51 @@ interface LocationAutocompleteInputProps {
   placeholder?: string;
   isDestination?: boolean;
   type?: 'flights' | 'hotels' | 'packages' | 'experiences';
+  onSelectLocation?: (selectedValue: string) => void;
 }
+
+const HOTEL_POPULAR_DESTINATIONS: {
+  city: string;
+  country: string;
+  code: string;
+  region: AirportOption['region'];
+  countryCode: string;
+  subtitle: string;
+}[] = [
+  { city: 'Makkah', country: 'Saudi Arabia', code: 'JED', region: 'Saudi Arabia', countryCode: 'SA', subtitle: 'Masjid al-Haram & Clock Tower District' },
+  { city: 'Madinah', country: 'Saudi Arabia', code: 'MED', region: 'Saudi Arabia', countryCode: 'SA', subtitle: 'Al-Masjid an-Nabawi & Central Markaziyah' },
+  { city: 'Dubai', country: 'United Arab Emirates', code: 'DXB', region: 'Middle East', countryCode: 'AE', subtitle: 'Downtown, Marina & Palm Jumeirah' },
+  { city: 'Istanbul', country: 'Turkey', code: 'IST', region: 'Middle East', countryCode: 'TR', subtitle: 'Sultanahmet, Galata & Bosphorus' },
+  { city: 'Kuala Lumpur', country: 'Malaysia', code: 'KUL', region: 'Asia-Pacific', countryCode: 'MY', subtitle: 'KLCC Petronas Towers & Bukit Bintang' },
+  { city: 'Singapore', country: 'Singapore', code: 'SIN', region: 'Asia-Pacific', countryCode: 'SG', subtitle: 'Marina Bay, Bugis & Orchard' },
+  { city: 'Dhaka', country: 'Bangladesh', code: 'DAC', region: 'South Asia', countryCode: 'BD', subtitle: 'Gulshan, Banani & Uttara' },
+  { city: 'London', country: 'United Kingdom', code: 'LHR', region: 'Europe', countryCode: 'GB', subtitle: 'Paddington, Kensington & Westminster' },
+  { city: 'New York', country: 'United States', code: 'JFK', region: 'Americas', countryCode: 'US', subtitle: 'Midtown Manhattan & Central Park' },
+  { city: 'Doha', country: 'Qatar', code: 'DOH', region: 'Middle East', countryCode: 'QA', subtitle: 'West Bay, Souq Waqif & Pearl' },
+  { city: 'Jeddah', country: 'Saudi Arabia', code: 'JED', region: 'Saudi Arabia', countryCode: 'SA', subtitle: 'Red Sea Corniche & Al-Balad' },
+  { city: 'AlUla', country: 'Saudi Arabia', code: 'ULH', region: 'Saudi Arabia', countryCode: 'SA', subtitle: 'Hegra Heritage & Desert Resorts' },
+  { city: 'Paris', country: 'France', code: 'CDG', region: 'Europe', countryCode: 'FR', subtitle: 'Champs-Élysées, Louvre & Le Marais' },
+  { city: 'Tokyo', country: 'Japan', code: 'HND', region: 'Asia-Pacific', countryCode: 'JP', subtitle: 'Shinjuku, Shibuya & Ginza' },
+  { city: 'Cairo', country: 'Egypt', code: 'CAI', region: 'Middle East', countryCode: 'EG', subtitle: 'Zamalek, Downtown Nile & Giza' },
+  { city: 'Bangkok', country: 'Thailand', code: 'BKK', region: 'Asia-Pacific', countryCode: 'TH', subtitle: 'Sukhumvit, Siam & Riverside' },
+  { city: 'Bali', country: 'Indonesia', code: 'DPS', region: 'Asia-Pacific', countryCode: 'ID', subtitle: 'Ubud, Seminyak & Nusa Dua' },
+  { city: 'Toronto', country: 'Canada', code: 'YYZ', region: 'Americas', countryCode: 'CA', subtitle: 'Downtown Core & Entertainment District' }
+];
 
 export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps> = ({
   label,
   value,
   onChange,
   placeholder = 'City or 3-letter IATA code (e.g. SDF, LHR, DXB, DAC)',
-  isDestination = false
+  isDestination = false,
+  type = 'flights',
+  onSelectLocation
 }) => {
+  const isHotelMode = type === 'hotels';
+
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(value);
+  const [isTypingQuery, setIsTypingQuery] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState<string>('all');
   const [remotePlaces, setRemotePlaces] = useState<AviasalesPlace[]>([]);
   const [isLoadingRemote, setIsLoadingRemote] = useState(false);
@@ -42,18 +76,24 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const skipNextValueSyncRef = useRef(false);
+  const justFocusedRef = useRef(false);
 
-  // Sync internal input state when parent value changes
+  // Sync internal input state when parent externally changes value (e.g. Swap or preset)
   useEffect(() => {
+    if (skipNextValueSyncRef.current) {
+      skipNextValueSyncRef.current = false;
+      return;
+    }
     setSearchQuery(value);
+    setIsTypingQuery(false);
   }, [value]);
 
-  // Clean typed query
   const cleanQuery = searchQuery.trim();
 
-  // Query Aviasales live IATA database whenever user types
+  // Query live global cities & airports whenever user is actively typing
   useEffect(() => {
-    if (cleanQuery.length < 2 || cleanQuery.toLowerCase() === value.toLowerCase()) {
+    if (!isTypingQuery || cleanQuery.length < 2) {
       setRemotePlaces([]);
       setIsLoadingRemote(false);
       return;
@@ -77,30 +117,79 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
       clearTimeout(timer);
       controller.abort();
     };
-  }, [cleanQuery, value]);
+  }, [cleanQuery, isTypingQuery]);
 
-  // Search filtered local airports (instant 0ms response)
+  // Search filtered local entries (pass currentValue ONLY when not actively typing so opening a filled box shows browseable options)
   const localSuggestions = useMemo(() => {
-    return searchAirports(searchQuery, selectedRegion, value);
-  }, [searchQuery, selectedRegion, value]);
+    const queryToUse = isTypingQuery ? searchQuery : '';
+    const baseAirports = searchAirports(
+      queryToUse,
+      selectedRegion,
+      isTypingQuery ? undefined : value
+    );
 
-  // Combine live Aviasales IATA places with local airports with priority ranking
+    if (!isHotelMode) {
+      return baseAirports;
+    }
+
+    // In hotel mode, prioritize popular hotel hubs such as Makkah, Bali, etc. first
+    const qLower = queryToUse.trim().toLowerCase();
+    const hotelHubMatches: (AirportOption & { countryCode?: string })[] = HOTEL_POPULAR_DESTINATIONS
+      .filter((h) => {
+        if (selectedRegion !== 'all' && h.region !== selectedRegion) return false;
+        if (!qLower) return true;
+        return (
+          h.city.toLowerCase().includes(qLower) ||
+          h.country.toLowerCase().includes(qLower) ||
+          h.subtitle.toLowerCase().includes(qLower) ||
+          h.code.toLowerCase() === qLower
+        );
+      })
+      .map((h) => ({
+        code: h.code,
+        city: h.city,
+        country: h.country,
+        name: h.subtitle,
+        region: h.region,
+        countryCode: h.countryCode,
+        isPopular: true
+      }));
+
+    const seenCityCountry = new Set(
+      hotelHubMatches.map((m) => `${m.city.toLowerCase()}|${m.country.toLowerCase()}`)
+    );
+
+    const dedupedAirports = baseAirports.filter((a) => {
+      const key = `${a.city.toLowerCase()}|${a.country.toLowerCase()}`;
+      if (seenCityCountry.has(key)) return false;
+      seenCityCountry.add(key);
+      return true;
+    });
+
+    return [...hotelHubMatches, ...dedupedAirports];
+  }, [searchQuery, selectedRegion, value, isTypingQuery, isHotelMode]);
+
+  // Combine local matches with live remote database matches
   const suggestions: (AirportOption & { countryCode?: string; isLiveIata?: boolean })[] = useMemo(() => {
-    if (!cleanQuery || cleanQuery.toLowerCase() === value.toLowerCase()) {
+    if (!isTypingQuery || !cleanQuery) {
       return localSuggestions;
     }
 
-    const seenCodes = new Set<string>();
+    const seenKeys = new Set<string>();
     const exactMatches: (AirportOption & { countryCode?: string; isLiveIata?: boolean })[] = [];
     const otherMatches: (AirportOption & { countryCode?: string; isLiveIata?: boolean })[] = [];
     const queryLower = cleanQuery.toLowerCase();
 
-    // 1. First add matching local suggestions
     for (const local of localSuggestions) {
-      const codeUpper = local.code.toUpperCase();
-      if (!seenCodes.has(codeUpper)) {
-        seenCodes.add(codeUpper);
-        if (codeUpper.toLowerCase() === queryLower) {
+      const uniqueKey = isHotelMode
+        ? `${local.city.toLowerCase()}-${local.country.toLowerCase()}`
+        : local.code.toUpperCase();
+      if (!seenKeys.has(uniqueKey)) {
+        seenKeys.add(uniqueKey);
+        if (
+          local.city.toLowerCase() === queryLower ||
+          local.code.toLowerCase() === queryLower
+        ) {
           exactMatches.push(local);
         } else {
           otherMatches.push(local);
@@ -108,20 +197,33 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
       }
     }
 
-    // 2. Add remote places from Aviasales IATA database
     if (remotePlaces.length > 0) {
-      for (const place of remotePlaces) {
-        const codeUpper = place.code.toUpperCase();
-        if (!seenCodes.has(codeUpper)) {
-          seenCodes.add(codeUpper);
-          const opt = mapPlaceToAirportOption(place);
+      // In hotel mode, prefer city entries over individual terminals
+      const orderedRemote = isHotelMode
+        ? [
+            ...remotePlaces.filter((p) => p.type === 'city'),
+            ...remotePlaces.filter((p) => p.type !== 'city')
+          ]
+        : remotePlaces;
+
+      for (const place of orderedRemote) {
+        const opt = mapPlaceToAirportOption(place);
+        const uniqueKey = isHotelMode
+          ? `${opt.city.toLowerCase()}-${opt.country.toLowerCase()}`
+          : place.code.toUpperCase();
+
+        if (!seenKeys.has(uniqueKey)) {
+          seenKeys.add(uniqueKey);
           const combinedOpt = {
             ...opt,
             countryCode: place.country_code,
             isLiveIata: true
           };
 
-          if (codeUpper.toLowerCase() === queryLower) {
+          if (
+            opt.city.toLowerCase() === queryLower ||
+            place.code.toLowerCase() === queryLower
+          ) {
             exactMatches.unshift(combinedOpt);
           } else {
             otherMatches.push(combinedOpt);
@@ -132,20 +234,17 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
 
     let combined = [...exactMatches, ...otherMatches];
 
-    // Filter by region if user clicked a specific region tab
     if (selectedRegion !== 'all') {
       combined = combined.filter((item) => item.region === selectedRegion);
     }
 
     return combined;
-  }, [localSuggestions, remotePlaces, cleanQuery, value, selectedRegion]);
+  }, [localSuggestions, remotePlaces, cleanQuery, selectedRegion, isTypingQuery, isHotelMode]);
 
-  // Reset or adjust highlighted index when suggestions change
   useEffect(() => {
     setHighlightedIndex(0);
   }, [cleanQuery, selectedRegion]);
 
-  // Scroll highlighted item into view if navigating with keyboard
   useEffect(() => {
     if (listRef.current && highlightedIndex >= 0) {
       const highlightedEl = listRef.current.querySelector(
@@ -157,11 +256,11 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
     }
   }, [highlightedIndex]);
 
-  // Handle click outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
+        setIsTypingQuery(false);
       }
     };
     if (isOpen) {
@@ -170,45 +269,70 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen]);
 
+  const formatSelectionForMode = (airport: AirportOption): string => {
+    if (isHotelMode) {
+      return `${airport.city}, ${airport.country}`;
+    }
+    return formatAirportSelection(airport);
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;
+    skipNextValueSyncRef.current = true;
     setSearchQuery(text);
+    setIsTypingQuery(text.trim().length > 0);
     onChange(text);
     if (!isOpen) setIsOpen(true);
   };
 
   const handleSelectAirport = (airport: AirportOption) => {
     registerPlaceIata(airport.city, airport.name, airport.code);
-    const formatted = formatAirportSelection(airport);
+    const formatted = formatSelectionForMode(airport);
+    skipNextValueSyncRef.current = true;
     setSearchQuery(formatted);
+    setIsTypingQuery(false);
     onChange(formatted);
+    onSelectLocation?.(formatted);
     setIsOpen(false);
   };
 
-  const handleSelectQuickCode = (code: string, city: string) => {
+  const handleSelectQuickItem = (code: string, city: string, country: string) => {
     registerPlaceIata(city, undefined, code);
-    const formatted = `${city} (${code.toUpperCase()})`;
+    const formatted = isHotelMode
+      ? `${city}, ${country}`
+      : `${city} (${code.toUpperCase()})`;
+    skipNextValueSyncRef.current = true;
     setSearchQuery(formatted);
+    setIsTypingQuery(false);
     onChange(formatted);
+    onSelectLocation?.(formatted);
     setIsOpen(false);
   };
 
   const handleSelectCustomCode = () => {
     const upper = cleanQuery.toUpperCase();
     registerPlaceIata(undefined, undefined, upper);
-    const known = GLOBAL_AIRPORTS.find((a) => a.code.toUpperCase() === upper);
+    const known = !isHotelMode
+      ? GLOBAL_AIRPORTS.find((a) => a.code.toUpperCase() === upper)
+      : undefined;
     if (known) {
       handleSelectAirport(known);
     } else {
+      skipNextValueSyncRef.current = true;
       setSearchQuery(cleanQuery);
+      setIsTypingQuery(false);
       onChange(cleanQuery);
+      onSelectLocation?.(cleanQuery);
       setIsOpen(false);
     }
   };
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
+    skipNextValueSyncRef.current = true;
     setSearchQuery('');
+    setIsTypingQuery(false);
+    setSelectedRegion('all');
     onChange('');
     setRemotePlaces([]);
     inputRef.current?.focus();
@@ -216,8 +340,17 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
   };
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    justFocusedRef.current = true;
     setIsOpen(true);
+    setIsTypingQuery(false);
     e.target.select();
+  };
+
+  const handleMouseUp = (e: React.MouseEvent<HTMLInputElement>) => {
+    if (justFocusedRef.current) {
+      e.preventDefault();
+      justFocusedRef.current = false;
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -253,6 +386,7 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
     } else if (e.key === 'Escape') {
       e.preventDefault();
       setIsOpen(false);
+      setIsTypingQuery(false);
     }
   };
 
@@ -264,7 +398,7 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
             {label}
           </label>
           <span className="text-[10px] text-[#0969E8] font-semibold">
-            IATA Code or City
+            {isHotelMode ? 'Any City Worldwide' : 'IATA Code or City'}
           </span>
         </div>
       )}
@@ -277,11 +411,19 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
             : 'border-[#E2E8F0] hover:border-[#0969E8]'
         }`}
       >
-        <MapPin
-          className={`w-4 h-4 shrink-0 transition-colors ${
-            isDestination ? 'text-[#FF5A5F]' : 'text-[#0969E8]'
-          }`}
-        />
+        {isHotelMode ? (
+          <Building2
+            className={`w-4 h-4 shrink-0 transition-colors ${
+              isDestination ? 'text-[#0969E8]' : 'text-[#0969E8]'
+            }`}
+          />
+        ) : (
+          <MapPin
+            className={`w-4 h-4 shrink-0 transition-colors ${
+              isDestination ? 'text-[#FF5A5F]' : 'text-[#0969E8]'
+            }`}
+          />
+        )}
 
         <input
           ref={inputRef}
@@ -289,6 +431,7 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
           value={searchQuery}
           onChange={handleInputChange}
           onFocus={handleFocus}
+          onMouseUp={handleMouseUp}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           autoComplete="off"
@@ -307,7 +450,7 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
           </button>
         ) : (
           <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider hidden sm:inline shrink-0">
-            e.g. SDF, LHR
+            {isHotelMode ? 'e.g. Dubai, Makkah' : 'e.g. SDF, LHR'}
           </span>
         )}
 
@@ -315,10 +458,13 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
           type="button"
           onClick={() => {
             setIsOpen(!isOpen);
-            if (!isOpen) inputRef.current?.focus();
+            if (!isOpen) {
+              setIsTypingQuery(false);
+              inputRef.current?.focus();
+            }
           }}
           className="p-1 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer shrink-0"
-          title="Toggle airport list"
+          title={isHotelMode ? 'Toggle city list' : 'Toggle airport list'}
         >
           <ChevronDown
             className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`}
@@ -333,7 +479,9 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
           <div className="flex items-center justify-between px-2.5 py-1.5 bg-[#F0F7FF] rounded-xl border border-[#D0E6FF] mb-2 shrink-0">
             <div className="flex items-center gap-1.5 text-xs text-[#0969E8] font-bold">
               <Globe className="w-3.5 h-3.5 text-[#0969E8]" />
-              <span>Worldwide Airport Directory</span>
+              <span>
+                {isHotelMode ? 'Worldwide Hotel Cities Directory' : 'Worldwide Airport Directory'}
+              </span>
             </div>
             {isLoadingRemote ? (
               <span className="flex items-center gap-1 text-[10px] text-[#0969E8] font-bold">
@@ -342,37 +490,47 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
               </span>
             ) : (
               <span className="text-[10px] bg-[#0969E8] text-white px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
-                Instant IATA Lookup
+                {isHotelMode ? 'Global Cities' : 'Instant IATA Lookup'}
               </span>
             )}
           </div>
 
-          {/* Quick Select Popular Codes Pills Bar */}
+          {/* Quick Select Popular Hubs */}
           <div className="mb-2 shrink-0">
             <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-2 mb-1 flex items-center justify-between">
-              <span>Popular Airport Hubs:</span>
-              <span className="text-[9px] text-gray-400 font-normal">Click code to apply</span>
+              <span>{isHotelMode ? 'Popular Hotel Cities:' : 'Popular Airport Hubs:'}</span>
+              <span className="text-[9px] text-gray-400 font-normal">Click to select</span>
             </div>
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1 px-1">
-              {TOP_POPULAR_CODES.map((item) => {
-                const isSelected =
-                  value.toLowerCase().includes(item.code.toLowerCase()) ||
-                  value.toLowerCase().includes(item.city.toLowerCase());
+              {(isHotelMode ? HOTEL_POPULAR_DESTINATIONS.slice(0, 12) : TOP_POPULAR_CODES).map((item) => {
+                const isSelected = isHotelMode
+                  ? value.toLowerCase().includes(item.city.toLowerCase())
+                  : value.toLowerCase().includes(item.code.toLowerCase()) ||
+                    value.toLowerCase().includes(item.city.toLowerCase());
 
                 return (
                   <button
-                    key={item.code}
+                    key={`${item.code}-${item.city}`}
                     type="button"
-                    onClick={() => handleSelectQuickCode(item.code, item.city)}
-                    className={`px-2 py-1 rounded-lg text-[11px] font-bold font-mono whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer border min-h-[30px] ${
+                    onClick={() => handleSelectQuickItem(item.code, item.city, item.country)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer border min-h-[30px] ${
                       isSelected
                         ? 'bg-[#0969E8] text-white border-[#0969E8] shadow-xs'
                         : 'bg-white hover:bg-[#EAF2FB] hover:border-[#0969E8] text-[#101C36] border-gray-200'
                     }`}
-                    title={`${item.city} (${item.code}), ${item.country}`}
+                    title={`${item.city}, ${item.country}`}
                   >
-                    <span>{item.code}</span>
-                    <span className="text-[9px] font-normal opacity-80">{item.city}</span>
+                    {isHotelMode ? (
+                      <>
+                        <span>{item.city}</span>
+                        <span className="text-[9px] font-normal opacity-80">{item.country}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-mono">{item.code}</span>
+                        <span className="text-[9px] font-normal opacity-80">{item.city}</span>
+                      </>
+                    )}
                   </button>
                 );
               })}
@@ -406,18 +564,21 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
               <div>
                 <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider px-2 py-1 flex items-center justify-between">
                   <span>Matching Locations ({suggestions.length})</span>
-                  {cleanQuery && <span>Query: "{cleanQuery}"</span>}
+                  {isTypingQuery && cleanQuery && <span>Query: "{cleanQuery}"</span>}
                 </div>
 
                 {suggestions.map((airport, index) => {
-                  const isCurrentSelection =
-                    value.toLowerCase().includes(airport.code.toLowerCase()) ||
-                    value.toLowerCase() === airport.city.toLowerCase();
+                  const isCurrentSelection = isHotelMode
+                    ? value.toLowerCase().includes(airport.city.toLowerCase())
+                    : value.toLowerCase().includes(airport.code.toLowerCase()) ||
+                      value.toLowerCase() === airport.city.toLowerCase();
 
                   const isHighlighted = index === highlightedIndex;
                   const isExactMatch =
+                    isTypingQuery &&
                     cleanQuery.length >= 2 &&
-                    airport.code.toLowerCase() === cleanQuery.toLowerCase();
+                    (airport.code.toLowerCase() === cleanQuery.toLowerCase() ||
+                      airport.city.toLowerCase() === cleanQuery.toLowerCase());
 
                   const flagEmoji = airport.countryCode
                     ? getCountryFlagEmoji(airport.countryCode)
@@ -439,21 +600,37 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        {/* 3-Letter IATA Badge */}
-                        <span
-                          className={`px-2 py-1 rounded-lg font-mono font-bold text-xs tracking-wider shrink-0 transition-colors border ${
-                            isHighlighted || isExactMatch
-                              ? 'bg-[#0969E8] text-white border-[#0969E8] shadow-xs'
-                              : 'bg-white text-[#0969E8] border-blue-200 shadow-2xs'
-                          }`}
-                        >
-                          {airport.code}
-                        </span>
+                        {isHotelMode ? (
+                          <span
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
+                              isHighlighted || isExactMatch
+                                ? 'bg-[#0969E8] text-white border-[#0969E8]'
+                                : 'bg-white text-[#0969E8] border-blue-200'
+                            }`}
+                          >
+                            {flagEmoji ? (
+                              <span className="text-base leading-none">{flagEmoji}</span>
+                            ) : (
+                              <MapPin className="w-4 h-4" />
+                            )}
+                          </span>
+                        ) : (
+                          <span
+                            className={`px-2 py-1 rounded-lg font-mono font-bold text-xs tracking-wider shrink-0 transition-colors border ${
+                              isHighlighted || isExactMatch
+                                ? 'bg-[#0969E8] text-white border-[#0969E8] shadow-xs'
+                                : 'bg-white text-[#0969E8] border-blue-200 shadow-2xs'
+                            }`}
+                          >
+                            {airport.code}
+                          </span>
+                        )}
 
-                        {/* Location Details */}
                         <div className="truncate min-w-0">
                           <div className="font-bold text-[#101C36] truncate flex items-center gap-1.5">
-                            {flagEmoji && <span className="text-sm shrink-0">{flagEmoji}</span>}
+                            {!isHotelMode && flagEmoji && (
+                              <span className="text-sm shrink-0">{flagEmoji}</span>
+                            )}
                             <span className="truncate">{airport.city}</span>
                             <span className="font-normal text-gray-500 shrink-0">
                               ({airport.country})
@@ -465,17 +642,7 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
                             )}
                             {airport.isLiveIata && !isExactMatch && (
                               <span className="text-[9px] bg-blue-50 text-[#0969E8] border border-blue-200/60 font-semibold px-1.5 py-0.2 rounded-md shrink-0">
-                                Live IATA
-                              </span>
-                            )}
-                            {airport.code === 'MED' && (
-                              <span className="text-[9px] bg-blue-50 text-[#0969E8] border border-blue-200 font-bold px-1.5 py-0.2 rounded-md shrink-0">
-                                Madinah Gateway
-                              </span>
-                            )}
-                            {airport.code === 'JED' && (
-                              <span className="text-[9px] bg-blue-50 text-[#0969E8] border border-blue-200 font-bold px-1.5 py-0.2 rounded-md shrink-0">
-                                Jeddah / Umrah
+                                {isHotelMode ? 'City' : 'Live IATA'}
                               </span>
                             )}
                           </div>
@@ -485,7 +652,6 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
                         </div>
                       </div>
 
-                      {/* Right Tag / Status */}
                       <div className="flex items-center gap-2 shrink-0">
                         <span className="text-[10px] text-gray-400 hidden sm:inline font-medium">
                           {airport.region}
@@ -498,19 +664,22 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
                   );
                 })}
 
-                {/* Optional secondary freeform fallback at bottom of results */}
-                {cleanQuery.length >= 2 && (
+                {isTypingQuery && cleanQuery.length >= 2 && (
                   <button
                     type="button"
                     onClick={handleSelectCustomCode}
                     className="w-full text-left mt-2 px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 bg-[#F8FAFC] hover:bg-[#EAF2FB] border border-dashed border-gray-300 hover:border-[#0969E8] transition-all cursor-pointer text-gray-600 hover:text-[#0969E8]"
                   >
                     <div className="truncate">
-                      <span className="font-semibold">Can't find your location?</span>{' '}
-                      <span className="text-gray-500">Search with custom text "{cleanQuery}"</span>
+                      <span className="font-semibold">
+                        {isHotelMode ? `Search hotels in "${cleanQuery}"` : "Can't find your location?"}
+                      </span>{' '}
+                      {!isHotelMode && (
+                        <span className="text-gray-500">Search with custom text "{cleanQuery}"</span>
+                      )}
                     </div>
                     <span className="text-[10px] font-bold text-[#0969E8] uppercase tracking-wider shrink-0">
-                      Apply
+                      Use City
                     </span>
                   </button>
                 )}
@@ -518,10 +687,12 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
             ) : (
               <div className="p-4 text-center text-xs text-[#5E6B82] space-y-2">
                 <p className="font-semibold text-[#101C36]">
-                  No airport matched "{searchQuery}"
+                  No cached match for "{searchQuery}"
                 </p>
                 <p className="text-[11px] text-gray-400">
-                  You can search by 3-letter IATA code (e.g. SDF, LHR, DXB), city name, or full airport name.
+                  {isHotelMode
+                    ? 'You can search any city or destination worldwide on Agoda directly.'
+                    : 'You can search by 3-letter IATA code (e.g. SDF, LHR, DXB), city name, or full airport name.'}
                 </p>
                 {cleanQuery.length > 0 && (
                   <button
@@ -529,7 +700,7 @@ export const LocationAutocompleteInput: React.FC<LocationAutocompleteInputProps>
                     onClick={handleSelectCustomCode}
                     className="mt-2 px-3.5 py-2 bg-[#0969E8] text-white rounded-xl font-bold text-xs cursor-pointer hover:bg-[#0759c5] transition-colors shadow-xs"
                   >
-                    Use "{searchQuery}" as custom location
+                    Use "{cleanQuery}"
                   </button>
                 )}
               </div>

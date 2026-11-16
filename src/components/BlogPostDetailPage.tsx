@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { BlogPost, MAKKAH_ARTICLE } from '../data/blogData';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface BlogPostDetailPageProps {
   post?: BlogPost;
@@ -379,7 +380,16 @@ export const BlogPostDetailPage: React.FC<BlogPostDetailPageProps> = ({
                 </div>
               </div>
               <p className="text-xs text-[#64748B]">
-                Browse verified Haram-front and budget stays in our{' '}
+                Compare live Haram-front and budget hotel deals on{' '}
+                <a
+                  href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-[#0969E8] hover:underline cursor-pointer"
+                >
+                  Agoda Makkah Hotels
+                </a>{' '}
+                or browse our{' '}
                 <button
                   onClick={() => onNavigate('hotels')}
                   className="font-bold text-[#0969E8] hover:underline cursor-pointer"
@@ -673,18 +683,20 @@ export const BlogPostDetailPage: React.FC<BlogPostDetailPageProps> = ({
                 </p>
               </button>
 
-              <button
-                onClick={() => onNavigate('hotels')}
-                className="p-4 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-left transition-colors cursor-pointer group"
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-4 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-left transition-colors cursor-pointer group block"
               >
                 <div className="text-xs font-bold text-[#071B49] group-hover:text-[#0969E8] transition-colors flex items-center justify-between">
-                  <span>Hotels Near Masjid al-Haram</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#0969E8]" />
+                  <span>Makkah Hotels on Agoda</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#0969E8]" />
                 </div>
                 <p className="text-[11px] text-[#64748B] mt-1">
-                  Compare walking distance and shuttle properties.
+                  Compare Haram-front and budget shuttle properties.
                 </p>
-              </button>
+              </a>
             </div>
           </div>
 
@@ -706,13 +718,16 @@ export const BlogPostDetailPage: React.FC<BlogPostDetailPageProps> = ({
                 <Plane className="w-4 h-4" />
                 <span>Compare Flights</span>
               </button>
-              <button
-                onClick={() => onNavigate('hotels')}
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer"
               >
                 <Building2 className="w-4 h-4" />
-                <span>Search Hotels</span>
-              </button>
+                <span>Search Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+              </a>
               <button
                 onClick={() => onNavigate('blog')}
                 className="inline-flex items-center gap-1.5 text-white/80 hover:text-white text-xs font-semibold px-3 py-2.5 transition-colors cursor-pointer"

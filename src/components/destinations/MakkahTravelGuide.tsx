@@ -17,9 +17,11 @@ import {
   Droplets,
   AlertTriangle,
   FileCheck,
-  BookOpen
+  BookOpen,
+  ExternalLink
 } from 'lucide-react';
 import { CurrencyConfig } from '../../types';
+import { buildAgodaSearchUrl } from '../../data/affiliateConfig';
 
 interface MakkahTravelGuideProps {
   currency?: CurrencyConfig;
@@ -138,13 +140,15 @@ export const MakkahTravelGuide: React.FC<MakkahTravelGuideProps> = ({
             </h2>
           </div>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-[#0969E8] hover:bg-[#0759c5] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
+            <span>Search Makkah Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
 
         <p className="text-sm text-[#475569] leading-relaxed">
@@ -178,13 +182,22 @@ export const MakkahTravelGuide: React.FC<MakkahTravelGuideProps> = ({
         </div>
 
         <div className="bg-[#F8FAFC] rounded-2xl p-4.5 border border-dashed border-gray-300 text-center text-xs text-[#5E6B82]">
-          Need help comparing walking distance, quad-sharing options, or Haram courtyard views? Review our curated selections on{' '}
+          Need help comparing walking distance, quad-sharing options, or Haram courtyard views? Search live rates on{' '}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[#0969E8] hover:underline cursor-pointer"
+          >
+            Agoda Makkah Hotels
+          </a>{' '}
+          or visit our{' '}
           <button
             onClick={() => onNavigate?.('hotels')}
             className="font-bold text-[#0969E8] hover:underline cursor-pointer"
           >
-            [See Hotels Page]
-          </button>
+            Hotels Guide
+          </button>.
         </div>
       </section>
 
@@ -458,13 +471,15 @@ export const MakkahTravelGuide: React.FC<MakkahTravelGuideProps> = ({
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0969E8] bg-white border border-gray-200 hover:border-[#0969E8] px-4 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+            <span>Hotels on Agoda</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
 
           <button
             onClick={() => onNavigate?.('umrah')}
@@ -499,12 +514,15 @@ export const MakkahTravelGuide: React.FC<MakkahTravelGuideProps> = ({
           >
             Open Complete Umrah Guide
           </button>
-          <button
-            onClick={() => onNavigate?.('hotels')}
-            className="bg-white text-[#071B49] hover:bg-gray-100 font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 bg-white text-[#071B49] hover:bg-gray-100 font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
           >
-            Find Makkah Hotels
-          </button>
+            <span>Find Makkah Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
       </section>
 

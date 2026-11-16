@@ -31,13 +31,20 @@ export const AffiliateRedirectModal: React.FC<AffiliateRedirectModalProps> = ({
   // Guarantee valid live landing URL on both desktop and mobile
   const resolvedUrl = useMemo(() => {
     if (!target?.affiliateUrl) {
-      return buildAffiliateUrl('booking', { destination: target?.title || '' });
+      return buildAffiliateUrl('agoda', { destination: target?.title || '', category: 'hotels' });
     }
     if (target.affiliateUrl.startsWith('http://') || target.affiliateUrl.startsWith('https://')) {
       return target.affiliateUrl;
     }
-    return buildAffiliateUrl('booking', { destination: target.title });
+    return buildAffiliateUrl('agoda', { destination: target.title, category: 'hotels' });
   }, [target]);
+
+  const isAgodaPartner =
+    resolvedUrl.includes('agoda.com') ||
+    (target?.partnerName || '').toLowerCase().includes('agoda');
+  const partnerBadgeText = isAgodaPartner
+    ? '(Agoda CID: 1976611)'
+    : '(Partner ID: 737968)';
 
   useEffect(() => {
     if (!isOpen || !target) {
@@ -97,8 +104,8 @@ export const AffiliateRedirectModal: React.FC<AffiliateRedirectModalProps> = ({
           </h3>
           <p className="text-xs text-[#5E6B82]">
             {countdown > 0
-              ? `Opening verified partner portal in ${countdown}s... (Partner ID: 737968)`
-              : 'Ready to continue to verified partner portal (Partner ID: 737968)'}
+              ? `Opening verified partner portal in ${countdown}s... ${partnerBadgeText}`
+              : `Ready to continue to verified partner portal ${partnerBadgeText}`}
           </p>
         </div>
 

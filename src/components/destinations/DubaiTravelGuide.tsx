@@ -22,6 +22,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { CurrencyConfig } from '../../types';
+import { buildAgodaSearchUrl } from '../../data/affiliateConfig';
 
 interface DubaiTravelGuideProps {
   currency?: CurrencyConfig;
@@ -261,13 +262,15 @@ export const DubaiTravelGuide: React.FC<DubaiTravelGuideProps> = ({
             </h2>
           </div>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Dubai' })}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-[#0969E8] hover:bg-[#0759c5] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
+            <span>Search Dubai Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
 
         <p className="text-sm text-[#475569] leading-relaxed">
@@ -304,12 +307,23 @@ export const DubaiTravelGuide: React.FC<DubaiTravelGuideProps> = ({
           <p className="text-xs text-gray-600">
             Looking for verified hotel rates and exclusive booking deals in Dubai?
           </p>
-          <button
-            onClick={() => onNavigate?.('hotels')}
-            className="text-xs font-bold text-[#0969E8] hover:underline cursor-pointer"
-          >
-            Explore all properties on our dedicated [See Hotels Page]
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href={buildAgodaSearchUrl({ destination: 'Dubai' })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0969E8] hover:underline cursor-pointer"
+            >
+              <span>Check Dubai Hotels on Agoda</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <button
+              onClick={() => onNavigate?.('hotels')}
+              className="text-xs font-bold text-[#5E6B82] hover:text-[#0969E8] hover:underline cursor-pointer"
+            >
+              Or view our Hotels Guide
+            </button>
+          </div>
         </div>
       </section>
 
@@ -504,13 +518,15 @@ export const DubaiTravelGuide: React.FC<DubaiTravelGuideProps> = ({
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Dubai' })}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0969E8] bg-white border border-gray-200 hover:border-[#0969E8] px-4 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+            <span>Hotels on Agoda</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
 
           <button
             onClick={() => onNavigate?.('umrah')}
@@ -545,12 +561,15 @@ export const DubaiTravelGuide: React.FC<DubaiTravelGuideProps> = ({
           >
             Search Flights to Dubai
           </button>
-          <button
-            onClick={() => onNavigate?.('hotels')}
-            className="bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Dubai' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
           >
-            Compare Dubai Hotels
-          </button>
+            <span>Compare Dubai Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
       </section>
 

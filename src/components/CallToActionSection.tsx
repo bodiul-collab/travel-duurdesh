@@ -5,8 +5,10 @@ import {
   Building2,
   BookOpen,
   Sparkles,
-  Compass
+  Compass,
+  ExternalLink
 } from 'lucide-react';
+import { AGODA_PARTNER_URL } from '../data/affiliateConfig';
 
 interface CallToActionSectionProps {
   onNavigate?: (pageId: string) => void;
@@ -32,12 +34,6 @@ export const CallToActionSection: React.FC<CallToActionSectionProps> = ({
       onNavigate('flights');
     } else if (onSearchFlightsHotels) {
       onSearchFlightsHotels();
-    }
-  };
-
-  const handleHotels = () => {
-    if (onNavigate) {
-      onNavigate('hotels');
     }
   };
 
@@ -93,14 +89,17 @@ export const CallToActionSection: React.FC<CallToActionSectionProps> = ({
             <span>Search Flights & Airfare</span>
           </button>
 
-          <button
+          <a
             id="cta-find-hotels-btn"
-            onClick={handleHotels}
+            href={AGODA_PARTNER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 bg-[#FF8A2A] hover:bg-[#e67519] text-white font-bold text-sm sm:text-base px-5 sm:px-6 py-3.5 rounded-xl shadow-lg shadow-orange-700/20 transition-all active:scale-[0.98] cursor-pointer"
           >
             <Building2 className="w-4 h-4" />
-            <span>Find Hotels & Stays</span>
-          </button>
+            <span>Find Hotels on Agoda</span>
+            <ExternalLink className="w-3.5 h-3.5 opacity-85" />
+          </a>
 
           <button
             id="cta-umrah-guide-btn"
@@ -115,7 +114,7 @@ export const CallToActionSection: React.FC<CallToActionSectionProps> = ({
         {/* Affiliate / Partner Disclaimer */}
         <div className="pt-6">
           <p className="text-[11px] text-white/50 max-w-lg mx-auto leading-relaxed">
-            Travel DuurDesh provides independent editorial travel and pilgrimage advice with official booking partner integrations (Aviasales Partner ID: 737968).
+            Travel DuurDesh provides independent editorial travel and pilgrimage advice with official booking partner integrations (Aviasales Partner ID: 737968 &amp; Agoda CID: 1976611).
           </p>
         </div>
       </div>

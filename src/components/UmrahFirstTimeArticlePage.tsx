@@ -23,10 +23,12 @@ import {
   Smartphone,
   CreditCard,
   Footprints,
-  BookOpen
+  BookOpen,
+  ExternalLink
 } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { BlogPost, UMRAH_FIRST_TIME_ARTICLE } from '../data/blogData';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface UmrahFirstTimeArticlePageProps {
   post?: BlogPost;
@@ -482,7 +484,17 @@ export const UmrahFirstTimeArticlePage: React.FC<UmrahFirstTimeArticlePageProps>
                   className="font-bold text-[#0969E8] hover:underline cursor-pointer"
                 >
                   Hotels section
-                </button>.
+                </button>{' '}
+                or compare Makkah and Madinah properties directly on{' '}
+                <a
+                  href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-[#0969E8] hover:underline"
+                >
+                  <span>Agoda Umrah Hotels</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>.
               </p>
             </div>
           </section>
@@ -824,13 +836,16 @@ export const UmrahFirstTimeArticlePage: React.FC<UmrahFirstTimeArticlePageProps>
                 <Plane className="w-4 h-4" />
                 <span>Compare Flights</span>
               </button>
-              <button
-                onClick={() => onNavigate('hotels')}
-                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer"
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all"
               >
                 <Building2 className="w-4 h-4" />
-                <span>Search Hotels</span>
-              </button>
+                <span>Search Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <button
                 onClick={() => onNavigate('blog')}
                 className="inline-flex items-center gap-1.5 text-white/80 hover:text-white text-xs font-semibold px-3 py-2.5 transition-colors cursor-pointer"

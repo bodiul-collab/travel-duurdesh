@@ -20,6 +20,7 @@ import { AviasalesPlace, getCountryFlagEmoji } from '../../utils/aviasalesAutoco
 import { buildAviasalesRouteUrl } from '../../utils/aviasales';
 import { registerPlaceIata, safeExtractIata } from '../../utils/iataRegistry';
 import { CurrencyConfig } from '../../types';
+import { buildAgodaSearchUrl } from '../../data/affiliateConfig';
 
 interface GlobalDestinationHubProps {
   place: AviasalesPlace;
@@ -59,10 +60,6 @@ export const GlobalDestinationHub: React.FC<GlobalDestinationHubProps> = ({
 
   const handleBookFlights = () => {
     window.open(aviasalesFlightUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  const handleSearchHotels = () => {
-    onNavigate('hotels');
   };
 
   return (
@@ -136,14 +133,16 @@ export const GlobalDestinationHub: React.FC<GlobalDestinationHubProps> = ({
               <ExternalLink className="w-3.5 h-3.5 opacity-80" />
             </button>
 
-            <button
-              type="button"
-              onClick={handleSearchHotels}
+            <a
+              href={buildAgodaSearchUrl({ destination: `${cityName} (${iataCode})` })}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/15 text-white border border-white/20 text-xs sm:text-sm font-bold backdrop-blur-xs transition-all cursor-pointer"
             >
               <Building2 className="w-4 h-4 text-blue-300" />
-              <span>Search Hotels in {cityName}</span>
-            </button>
+              <span>Search Hotels in {cityName} on Agoda</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            </a>
           </div>
         </div>
 

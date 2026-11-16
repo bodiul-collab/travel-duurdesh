@@ -27,10 +27,12 @@ import {
   ShieldAlert,
   HeartHandshake,
   Trees,
-  ShoppingBag
+  ShoppingBag,
+  ExternalLink
 } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { BlogPost, KUALA_LUMPUR_ARTICLE } from '../data/blogData';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface KualaLumpurTravelGuideArticlePageProps {
   post?: BlogPost;
@@ -644,6 +646,27 @@ export const KualaLumpurTravelGuideArticlePage: React.FC<KualaLumpurTravelGuideA
                   </p>
                 </div>
               </div>
+
+              <div className="pt-2 flex flex-wrap gap-3">
+                <a
+                  href={buildAgodaSearchUrl({ destination: 'Kuala Lumpur' })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#0969E8] hover:bg-[#0759c5] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-xs"
+                >
+                  <Building2 className="w-4 h-4" />
+                  <span>Search Kuala Lumpur Hotels on Agoda</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('hotels')}
+                  className="inline-flex items-center gap-1.5 bg-[#EAF2FB] hover:bg-[#dbeafe] text-[#0969E8] text-xs font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+                >
+                  <span>Browse Hotels Guide</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </section>
 
@@ -1248,13 +1271,16 @@ export const KualaLumpurTravelGuideArticlePage: React.FC<KualaLumpurTravelGuideA
                 <Plane className="w-4 h-4" />
                 <span>Compare Flights</span>
               </button>
-              <button
-                onClick={() => onNavigate('hotels')}
-                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer"
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Kuala Lumpur' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all"
               >
                 <Building2 className="w-4 h-4" />
-                <span>Search Hotels</span>
-              </button>
+                <span>Search Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <button
                 onClick={() => onNavigate('tools')}
                 className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer"

@@ -42,6 +42,7 @@ import { TravelEsimWidget } from './TravelEsimWidget';
 import { LiveWeatherTool } from './LiveWeatherTool';
 import { CarRentalWidget } from './CarRentalWidget';
 import { FlightCompensationWidget } from './FlightCompensationWidget';
+import { AGODA_PARTNER_URL } from '../data/affiliateConfig';
 
 interface TravelToolsPageProps {
   currency?: CurrencyConfig;
@@ -566,12 +567,21 @@ export const TravelToolsPage: React.FC<TravelToolsPageProps> = ({
                 </ul>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={AGODA_PARTNER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#0969E8] hover:bg-[#0759c5] px-4 py-2 rounded-xl transition-colors shadow-xs"
+                >
+                  <span>Search Hotels on Agoda</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
                 <button
                   onClick={() => onNavigate?.('hotels')}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0969E8] hover:text-[#0759c5] bg-[#F3F8FF] hover:bg-[#EAF2FB] px-4 py-2 rounded-xl transition-colors cursor-pointer"
                 >
-                  <span>[See Hotels Page]</span>
+                  <span>Hotels Guide</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -1281,17 +1291,20 @@ export const TravelToolsPage: React.FC<TravelToolsPageProps> = ({
               </span>
             </button>
 
-            <button
-              onClick={() => onNavigate?.('hotels')}
-              className="bg-[#F8FAFC] hover:bg-[#0969E8] hover:text-white border border-[#E2E8F0] p-4 rounded-2xl text-center transition-all cursor-pointer group shadow-sm"
+            <a
+              href={AGODA_PARTNER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#F8FAFC] hover:bg-[#0969E8] hover:text-white border border-[#E2E8F0] p-4 rounded-2xl text-center transition-all group shadow-sm block"
             >
-              <span className="text-xs sm:text-sm font-bold block text-[#071B49] group-hover:text-white">
-                [See Hotels Page]
+              <span className="text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1 text-[#071B49] group-hover:text-white">
+                <span>Search Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </span>
               <span className="text-[11px] text-gray-500 group-hover:text-white/80 block mt-1">
                 Haram & City Stays
               </span>
-            </button>
+            </a>
 
             <button
               onClick={() => onNavigate?.('umrah')}
@@ -1357,12 +1370,15 @@ export const TravelToolsPage: React.FC<TravelToolsPageProps> = ({
             >
               [See Flights Page]
             </button>
-            <button
-              onClick={() => onNavigate?.('hotels')}
-              className="bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl border border-white/20 transition-colors cursor-pointer"
+            <a
+              href={AGODA_PARTNER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl border border-white/20 transition-colors inline-flex items-center gap-1.5"
             >
-              [See Hotels Page]
-            </button>
+              <span>Search Hotels on Agoda</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            </a>
             <button
               onClick={() => onNavigate?.('umrah')}
               className="bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl border border-white/20 transition-colors cursor-pointer"

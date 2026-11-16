@@ -43,6 +43,7 @@ import { applySEO, SEO_PAGES } from './utils/seo';
 import { AffiliateRedirectModal } from './components/AffiliateRedirectModal';
 import { QuickViewModal } from './components/QuickViewModal';
 import { FavoritesDrawer } from './components/FavoritesDrawer';
+import { AGODA_PARTNER_URL, buildAgodaSearchUrl } from './data/affiliateConfig';
 import { ArticleModal } from './components/ArticleModal';
 import { SearchResultsModal } from './components/SearchResultsModal';
 import { LanguageModal } from './components/LanguageModal';
@@ -296,6 +297,32 @@ export default function App() {
         partnerName: 'Aviasales Verified Flights',
         affiliateUrl,
         price: 'Live Airfare Rates'
+      });
+      return;
+    }
+
+    if (newSearchState.tab === 'hotels') {
+      const hotelTarget = newSearchState.toLocation?.trim() || 'Worldwide';
+      const agodaSearchUrl = buildAgodaSearchUrl({
+        destination: newSearchState.toLocation,
+        checkIn: newSearchState.checkInDate,
+        checkOut: newSearchState.checkOutDate,
+        adults: newSearchState.adults,
+        children: newSearchState.children,
+        rooms: newSearchState.rooms
+      });
+
+      try {
+        window.open(agodaSearchUrl, '_blank', 'noopener,noreferrer');
+      } catch {
+        // Fallback popup handled in modal
+      }
+
+      handleTriggerAffiliate({
+        title: `Hotels in ${hotelTarget}`,
+        partnerName: 'Agoda Hotels',
+        affiliateUrl: agodaSearchUrl,
+        price: 'Live Agoda Room Rates'
       });
       return;
     }

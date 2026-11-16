@@ -29,6 +29,7 @@ import {
   Star
 } from 'lucide-react';
 import { CurrencyConfig } from '../types';
+import { AGODA_PARTNER_URL, buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface HalalWellnessProduct {
   id: string;
@@ -310,12 +311,21 @@ export const FoodAndTravelPage: React.FC<FoodAndTravelPageProps> = ({
                     {city.name}
                   </h3>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={buildAgodaSearchUrl({ destination: city.name })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#0969E8] hover:bg-[#0759c5] px-4 py-2 rounded-xl transition-colors shadow-xs"
+                  >
+                    <span>Search {city.name.split(',')[0]} Hotels on Agoda</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                   <button
                     onClick={() => onNavigate?.('hotels')}
                     className="text-xs font-bold text-[#0969E8] hover:text-[#0759c5] bg-[#F3F8FF] hover:bg-[#EAF2FB] px-4 py-2 rounded-xl transition-colors cursor-pointer"
                   >
-                    [See Hotels Page]
+                    Hotels Guide
                   </button>
                 </div>
               </div>
@@ -839,17 +849,20 @@ export const FoodAndTravelPage: React.FC<FoodAndTravelPageProps> = ({
               </span>
             </button>
 
-            <button
-              onClick={() => onNavigate?.('hotels')}
-              className="bg-[#F8FAFC] hover:bg-[#0969E8] hover:text-white border border-[#E2E8F0] p-4 rounded-2xl text-center transition-all cursor-pointer group shadow-sm"
+            <a
+              href={AGODA_PARTNER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#F8FAFC] hover:bg-[#0969E8] hover:text-white border border-[#E2E8F0] p-4 rounded-2xl text-center transition-all group shadow-sm block"
             >
-              <span className="text-xs sm:text-sm font-bold block text-[#071B49] group-hover:text-white">
-                [See Hotels Page]
+              <span className="text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1 text-[#071B49] group-hover:text-white">
+                <span>Search Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </span>
               <span className="text-[11px] text-gray-500 group-hover:text-white/80 block mt-1">
                 Haram & City Lodging
               </span>
-            </button>
+            </a>
 
             <button
               onClick={() => onNavigate?.('umrah')}

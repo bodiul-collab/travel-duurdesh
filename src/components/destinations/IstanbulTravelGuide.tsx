@@ -16,9 +16,11 @@ import {
   ChevronRight,
   Clock,
   DollarSign,
-  Coffee
+  Coffee,
+  ExternalLink
 } from 'lucide-react';
 import { CurrencyConfig } from '../../types';
+import { buildAgodaSearchUrl } from '../../data/affiliateConfig';
 
 interface IstanbulTravelGuideProps {
   currency?: CurrencyConfig;
@@ -239,13 +241,15 @@ export const IstanbulTravelGuide: React.FC<IstanbulTravelGuideProps> = ({
             </h2>
           </div>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Istanbul' })}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-[#0969E8] hover:bg-[#0759c5] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
+            <span>Search Istanbul Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
 
         <p className="text-sm text-[#475569] leading-relaxed">
@@ -287,13 +291,22 @@ export const IstanbulTravelGuide: React.FC<IstanbulTravelGuideProps> = ({
         </div>
 
         <div className="bg-[#F8FAFC] rounded-2xl p-4.5 border border-dashed border-gray-300 text-center text-xs text-[#5E6B82]">
-          Discover verified guest reviews and exclusive rates on our comprehensive{' '}
+          Discover verified guest reviews and exclusive rates on{' '}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Istanbul' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[#0969E8] hover:underline cursor-pointer"
+          >
+            Agoda Istanbul Hotels
+          </a>{' '}
+          or explore our{' '}
           <button
             onClick={() => onNavigate?.('hotels')}
             className="font-bold text-[#0969E8] hover:underline cursor-pointer"
           >
-            [See Hotels Page]
-          </button>
+            Hotels Guide
+          </button>.
         </div>
       </section>
 
@@ -484,13 +497,15 @@ export const IstanbulTravelGuide: React.FC<IstanbulTravelGuideProps> = ({
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Istanbul' })}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0969E8] bg-white border border-gray-200 hover:border-[#0969E8] px-4 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+            <span>Hotels on Agoda</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
 
           <button
             onClick={() => onNavigate?.('umrah')}
@@ -525,12 +540,15 @@ export const IstanbulTravelGuide: React.FC<IstanbulTravelGuideProps> = ({
           >
             Search Flights to Istanbul
           </button>
-          <button
-            onClick={() => onNavigate?.('hotels')}
-            className="bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Istanbul' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
           >
-            Compare Istanbul Hotels
-          </button>
+            <span>Compare Istanbul Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
       </section>
 

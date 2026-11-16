@@ -33,6 +33,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { CurrencyConfig } from '../types';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface UmrahGuidePageProps {
   currency?: CurrencyConfig;
@@ -667,13 +668,22 @@ export const UmrahGuidePage: React.FC<UmrahGuidePageProps> = ({
                 Properties in the Abraj Al Bait (Clock Tower) complex, Jabal Omar, and Ajyad Street offer 0 to 5-minute walk times to King Abdulaziz and King Fahd gates. Many boast direct Haram and Kaaba views with synchronized prayer audio.
               </p>
             </div>
-            <div className="pt-4 border-t border-gray-100">
-              <span className="text-[11px] font-semibold text-gray-500 block mb-2">Distance: 0m – 400m to piazza</span>
+            <div className="pt-4 border-t border-gray-100 space-y-2">
+              <span className="text-[11px] font-semibold text-gray-500 block">Distance: 0m – 400m to piazza</span>
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#0969E8] hover:bg-[#0759c5] text-white text-xs font-bold py-2 rounded-xl transition-colors"
+              >
+                <span>Search Makkah Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <button
                 onClick={() => onNavigate?.('hotels')}
                 className="w-full bg-[#F3F8FF] hover:bg-[#EAF2FB] text-[#0969E8] text-xs font-bold py-2 rounded-xl transition-colors text-center cursor-pointer"
               >
-                [See Hotels Page]
+                Explore Makkah Hotel Guide
               </button>
             </div>
           </div>
@@ -687,13 +697,22 @@ export const UmrahGuidePage: React.FC<UmrahGuidePageProps> = ({
                 The Northern Central Area (Markaziyah Shamaliyah) is ideal for quick access to women’s prayer gates (Gates 16–25) and the Rawdah. Southern Markaziyah provides quiet pedestrian access to the courtyards.
               </p>
             </div>
-            <div className="pt-4 border-t border-gray-100">
-              <span className="text-[11px] font-semibold text-gray-500 block mb-2">Distance: 50m – 300m to gates</span>
+            <div className="pt-4 border-t border-gray-100 space-y-2">
+              <span className="text-[11px] font-semibold text-gray-500 block">Distance: 50m – 300m to gates</span>
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Madinah' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#0969E8] hover:bg-[#0759c5] text-white text-xs font-bold py-2 rounded-xl transition-colors"
+              >
+                <span>Search Madinah Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <button
                 onClick={() => onNavigate?.('hotels')}
                 className="w-full bg-[#F3F8FF] hover:bg-[#EAF2FB] text-[#0969E8] text-xs font-bold py-2 rounded-xl transition-colors text-center cursor-pointer"
               >
-                [See Hotels Page]
+                Explore Madinah Hotel Guide
               </button>
             </div>
           </div>
@@ -707,13 +726,22 @@ export const UmrahGuidePage: React.FC<UmrahGuidePageProps> = ({
                 Hotels in Aziziyah, Mahbas Al Jin, and Kudai provide modern, hygienic rooms at 50% to 70% lower rates. Saudi Transport Authority shuttle buses run 24/7 directly between the hotels and the Haram bus terminals.
               </p>
             </div>
-            <div className="pt-4 border-t border-gray-100">
-              <span className="text-[11px] font-semibold text-gray-500 block mb-2">Rates: $35 - $75 / night</span>
+            <div className="pt-4 border-t border-gray-100 space-y-2">
+              <span className="text-[11px] font-semibold text-gray-500 block">Rates: $35 - $75 / night</span>
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#0969E8] hover:bg-[#0759c5] text-white text-xs font-bold py-2 rounded-xl transition-colors"
+              >
+                <span>Find Budget Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <button
                 onClick={() => onNavigate?.('hotels')}
                 className="w-full bg-[#F3F8FF] hover:bg-[#EAF2FB] text-[#0969E8] text-xs font-bold py-2 rounded-xl transition-colors text-center cursor-pointer"
               >
-                [See Hotels Page]
+                Explore Budget Stays Guide
               </button>
             </div>
           </div>
@@ -727,13 +755,22 @@ export const UmrahGuidePage: React.FC<UmrahGuidePageProps> = ({
                 Quad and quintuple rooms with multiple individual beds, connected adjoining family suites, in-room refrigerators, electric kettles, wheelchair accessibility, and on-site halal buffet restaurants.
               </p>
             </div>
-            <div className="pt-4 border-t border-gray-100">
-              <span className="text-[11px] font-semibold text-gray-500 block mb-2">Amenities: Kitchenettes & cribs</span>
+            <div className="pt-4 border-t border-gray-100 space-y-2">
+              <span className="text-[11px] font-semibold text-gray-500 block">Amenities: Kitchenettes & cribs</span>
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#0969E8] hover:bg-[#0759c5] text-white text-xs font-bold py-2 rounded-xl transition-colors"
+              >
+                <span>Find Family Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <button
                 onClick={() => onNavigate?.('hotels')}
                 className="w-full bg-[#F3F8FF] hover:bg-[#EAF2FB] text-[#0969E8] text-xs font-bold py-2 rounded-xl transition-colors text-center cursor-pointer"
               >
-                [See Hotels Page]
+                Explore Family Suites Guide
               </button>
             </div>
           </div>
@@ -1015,17 +1052,20 @@ export const UmrahGuidePage: React.FC<UmrahGuidePageProps> = ({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => onNavigate?.('hotels')}
-                    className="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer"
+                  <a
+                    href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer"
                   >
-                    [See Hotels Page]
-                  </button>
+                    <span>Search Hotels on Agoda</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                   <button
                     onClick={() => onNavigate?.('flights')}
                     className="bg-[#0969E8] hover:bg-[#085ac7] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-md shadow-blue-500/20"
                   >
-                    [See Flights Page]
+                    Search Flights
                   </button>
                 </div>
               </div>
@@ -1056,13 +1096,18 @@ export const UmrahGuidePage: React.FC<UmrahGuidePageProps> = ({
             <div className="text-xs font-bold text-[#071B49]">[See Flights Page]</div>
           </button>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
-            className="p-4 bg-white rounded-2xl border border-gray-200 hover:border-blue-400 hover:shadow-sm transition-all group cursor-pointer"
+          <a
+            href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-4 bg-white rounded-2xl border border-gray-200 hover:border-blue-400 hover:shadow-sm transition-all group block"
           >
             <Building2 className="w-5 h-5 text-[#21B96F] mx-auto mb-2 group-hover:scale-110 transition-transform" />
-            <div className="text-xs font-bold text-[#071B49]">[See Hotels Page]</div>
-          </button>
+            <div className="text-xs font-bold text-[#071B49] inline-flex items-center justify-center gap-1">
+              <span>Search Hotels on Agoda</span>
+              <ExternalLink className="w-3 h-3 text-[#0969E8]" />
+            </div>
+          </a>
 
           <button
             onClick={() => onNavigate?.('food')}
@@ -1109,26 +1154,36 @@ export const UmrahGuidePage: React.FC<UmrahGuidePageProps> = ({
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button
-              onClick={() => onNavigate?.('hotels')}
-              className="bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2"
+            <a
+              href={buildAgodaSearchUrl({ destination: 'Makkah' })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-lg transition-all flex items-center gap-2"
             >
               <Building2 className="w-4 h-4" />
-              <span>[See Hotels Page]</span>
+              <span>Book Umrah Hotels on Agoda</span>
+              <ExternalLink className="w-4 h-4" />
+            </a>
+            <button
+              onClick={() => onNavigate?.('hotels')}
+              className="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all cursor-pointer flex items-center gap-2"
+            >
+              <Building2 className="w-4 h-4" />
+              <span>Umrah Hotels Directory</span>
             </button>
             <button
               onClick={() => onNavigate?.('flights')}
               className="bg-white text-[#071B49] hover:bg-white/90 font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2"
             >
               <Plane className="w-4 h-4 text-[#0969E8]" />
-              <span>[See Flights Page]</span>
+              <span>Search Flights</span>
             </button>
             <button
               onClick={() => onNavigate?.('tools')}
               className="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all cursor-pointer flex items-center gap-2"
             >
               <Compass className="w-4 h-4 text-[#4DA3FF]" />
-              <span>[Use Travel Tools]</span>
+              <span>Use Travel Tools</span>
             </button>
           </div>
         </div>

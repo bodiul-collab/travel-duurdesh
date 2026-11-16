@@ -24,6 +24,7 @@ import {
 } from '../types';
 import { InteractiveDestinationMap } from './InteractiveDestinationMap';
 import { buildAviasalesRouteUrl, buildAviasalesMultiCityUrl } from '../utils/aviasales';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface SearchResultsModalProps {
   isOpen: boolean;
@@ -264,6 +265,47 @@ export const SearchResultsModal: React.FC<SearchResultsModalProps> = ({
                     className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-[#0969E8] hover:bg-[#F3F8FF] font-bold text-xs rounded-xl shadow transition-colors shrink-0"
                   >
                     <span>Check Live Aviasales Fares</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
+
+              {(searchState.tab === 'hotels' || filterType === 'destinations' || filterType === 'all') && (
+                <div className="p-4 bg-gradient-to-r from-[#071B49] to-[#0969E8] rounded-2xl text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                      <Building className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-sm font-bold">
+                          {searchState.toLocation
+                            ? `Search Hotels in "${searchState.toLocation}" on Agoda`
+                            : 'Search Hotels & Stays Worldwide on Agoda'}
+                        </h4>
+                        <span className="text-[10px] bg-[#21B96F] text-white px-2 py-0.5 rounded-full font-bold">
+                          Official Hotel Partner
+                        </span>
+                      </div>
+                      <p className="text-xs text-white/80">
+                        Compare verified hotels, family suites, and Haram-front stays with Agoda (CID: 1976611).
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href={buildAgodaSearchUrl({
+                      destination: searchState.toLocation,
+                      checkIn: searchState.checkInDate,
+                      checkOut: searchState.checkOutDate,
+                      adults: searchState.adults,
+                      children: searchState.children,
+                      rooms: searchState.rooms
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-[#0969E8] hover:bg-[#F3F8FF] font-bold text-xs rounded-xl shadow transition-colors shrink-0"
+                  >
+                    <span>Search Hotels on Agoda</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>

@@ -31,10 +31,12 @@ import {
   Train,
   ShieldAlert,
   Layers,
-  HeartHandshake
+  HeartHandshake,
+  ExternalLink
 } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { BlogPost, DUBAI_ARTICLE } from '../data/blogData';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface DubaiTravelGuideArticlePageProps {
   post?: BlogPost;
@@ -924,13 +926,16 @@ export const DubaiTravelGuideArticlePage: React.FC<DubaiTravelGuideArticlePagePr
                 <Plane className="w-4 h-4" />
                 <span>Compare Flights</span>
               </button>
-              <button
-                onClick={() => onNavigate('hotels')}
+              <a
+                href={buildAgodaSearchUrl({ destination: 'Dubai' })}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer"
               >
                 <Building2 className="w-4 h-4" />
-                <span>Search Hotels</span>
-              </button>
+                <span>Search Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+              </a>
               <button
                 onClick={() => onNavigate('tools')}
                 className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer"

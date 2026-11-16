@@ -66,7 +66,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({ onNavigate }) => {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-                <span><strong>Third-Party Bookings:</strong> When you book flights, hotels, or eSIM data via partner links (such as Aviasales, Booking.com, or Airalo), your transaction and reservation are governed exclusively by that provider’s terms.</span>
+                <span><strong>Third-Party Bookings:</strong> When you book flights, hotels, or eSIM data via partner links (such as Aviasales, Agoda, or Airalo), your transaction and reservation are governed exclusively by that provider’s terms.</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
@@ -104,7 +104,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({ onNavigate }) => {
               3. Third-Party Affiliate Relationships & Bookings
             </h2>
             <p className="text-sm text-[#475569] leading-relaxed">
-              Travel DuurDesh directs users to vetted third-party booking engines, ticket aggregators, hotel platforms, and telecom providers, including but not limited to <strong>Aviasales</strong>, <strong>Booking.com</strong>, and <strong>Airalo</strong>.
+              Travel DuurDesh directs users to vetted third-party booking engines, ticket aggregators, hotel platforms, and telecom providers, including but not limited to <strong>Aviasales</strong>, <strong>Agoda</strong>, and <strong>Airalo</strong>.
             </p>
             <div className="p-4 bg-[#F8FAFC] border border-gray-200 rounded-2xl space-y-2 text-xs text-[#334155]">
               <p>

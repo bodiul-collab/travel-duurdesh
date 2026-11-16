@@ -280,7 +280,7 @@ export const SEO_PAGES: Record<string, RouteSEOConfig> = {
   },
   terms: {
     title: 'Terms and Conditions | Travel DuurDesh',
-    description: 'Read the Terms and Conditions for Travel DuurDesh. Outlines platform usage rules, third-party affiliate relationships (Aviasales, Booking.com, Airalo), and user guidelines.',
+    description: 'Read the Terms and Conditions for Travel DuurDesh. Outlines platform usage rules, third-party affiliate relationships (Aviasales, Agoda, Airalo), and user guidelines.',
     canonicalUrl: `${BASE_URL}/terms`,
     ogType: 'website',
     ogImage: DEFAULT_OG_IMAGE,

@@ -19,9 +19,11 @@ import {
   BookOpen,
   Moon,
   Landmark,
-  Smartphone
+  Smartphone,
+  ExternalLink
 } from 'lucide-react';
 import { CurrencyConfig } from '../../types';
+import { buildAgodaSearchUrl } from '../../data/affiliateConfig';
 
 interface AlUlaTravelGuideProps {
   currency?: CurrencyConfig;
@@ -275,13 +277,15 @@ export const AlUlaTravelGuide: React.FC<AlUlaTravelGuideProps> = ({
             </h2>
           </div>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'AlUla' })}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-[#0969E8] hover:bg-[#0759c5] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
+            <span>Search AlUla Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
 
         <p className="text-sm text-[#475569] leading-relaxed">
@@ -324,13 +328,22 @@ export const AlUlaTravelGuide: React.FC<AlUlaTravelGuideProps> = ({
         </div>
 
         <div className="bg-[#F8FAFC] rounded-2xl p-4.5 border border-dashed border-gray-300 text-center text-xs text-[#5E6B82]">
-          Searching for seasonal rates, pool chalets, or family villas in AlUla? Review verified rates on our{' '}
+          Searching for seasonal rates, pool chalets, or family villas in AlUla? Check live availability on{' '}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'AlUla' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[#0969E8] hover:underline cursor-pointer"
+          >
+            Agoda AlUla Hotels
+          </a>{' '}
+          or browse our{' '}
           <button
             onClick={() => onNavigate?.('hotels')}
             className="font-bold text-[#0969E8] hover:underline cursor-pointer"
           >
-            [See Hotels Page]
-          </button>
+            Hotels Guide
+          </button>.
         </div>
       </section>
 
@@ -525,13 +538,15 @@ export const AlUlaTravelGuide: React.FC<AlUlaTravelGuideProps> = ({
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'AlUla' })}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0969E8] bg-white border border-gray-200 hover:border-[#0969E8] px-4 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+            <span>Hotels on Agoda</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
 
           <button
             onClick={() => onNavigate?.('umrah')}
@@ -560,12 +575,15 @@ export const AlUlaTravelGuide: React.FC<AlUlaTravelGuideProps> = ({
           Find Flights, Hotels, Heritage Guides, and Travel Tools — designed with clarity and care to bring the wonders of ancient Arabia to life.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button
-            onClick={() => onNavigate?.('hotels')}
-            className="bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
+          <a
+            href={buildAgodaSearchUrl({ destination: 'AlUla' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
           >
-            Find AlUla Desert Hotels
-          </button>
+            <span>Find AlUla Desert Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
           <button
             onClick={() => onNavigate?.('flights')}
             className="bg-white text-[#071B49] hover:bg-gray-100 font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"

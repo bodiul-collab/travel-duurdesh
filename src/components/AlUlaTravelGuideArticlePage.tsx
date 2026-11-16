@@ -25,10 +25,12 @@ import {
   Sun,
   Eye,
   FileText,
-  Landmark
+  Landmark,
+  ExternalLink
 } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { BlogPost, ALULA_ARTICLE } from '../data/blogData';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface AlUlaTravelGuideArticlePageProps {
   post?: BlogPost;
@@ -575,7 +577,16 @@ export const AlUlaTravelGuideArticlePage: React.FC<AlUlaTravelGuideArticlePagePr
             </div>
 
             <p className="text-sm leading-relaxed text-[#475569]">
-              To explore verified accommodation locations, neighborhood orientation, and stay considerations across Saudi Arabia and international hubs, visit our{' '}
+              Compare live desert resorts and accommodation rates in AlUla on{' '}
+              <a
+                href={buildAgodaSearchUrl({ destination: 'AlUla' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#0969E8] hover:underline font-semibold cursor-pointer"
+              >
+                Agoda AlUla Hotels
+              </a>
+              , or explore neighborhood orientation across Saudi Arabia on our{' '}
               <button
                 onClick={() => onNavigate('hotels')}
                 className="text-[#0969E8] hover:underline font-semibold cursor-pointer"
@@ -917,13 +928,16 @@ export const AlUlaTravelGuideArticlePage: React.FC<AlUlaTravelGuideArticlePagePr
                 <Plane className="w-4 h-4" />
                 <span>Compare Flights</span>
               </button>
-              <button
-                onClick={() => onNavigate('hotels')}
+              <a
+                href={buildAgodaSearchUrl({ destination: 'AlUla' })}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer"
               >
                 <Building2 className="w-4 h-4" />
-                <span>Search Hotels</span>
-              </button>
+                <span>Search Hotels on Agoda</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+              </a>
               <button
                 onClick={() => onNavigate('tools')}
                 className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer"

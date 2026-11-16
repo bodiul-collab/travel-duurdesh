@@ -174,7 +174,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
     },
     {
       q: 'Does Travel DuurDesh sell airline tickets or hotel bookings directly?',
-      a: 'Travel DuurDesh is an independent travel guide and fare comparison platform. We partner with accredited global providers like Aviasales and Booking.com to help you locate real-time rates. All payments and bookings occur securely on our partners’ official encrypted portals without added fees.'
+      a: 'Travel DuurDesh is an independent travel guide and fare comparison platform. We partner with accredited global providers like Aviasales and Agoda to help you locate real-time rates. All payments and bookings occur securely on our partners’ official encrypted portals without added fees.'
     },
     {
       q: 'Can I request a new destination or pilgrim guide?',

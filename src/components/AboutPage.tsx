@@ -96,7 +96,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               </div>
               <h3 className="text-lg font-bold text-[#071B49]">Transparent Fare & Stay Comparison</h3>
               <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-                Zero booking fees or hidden charges. We connect travelers directly to leading verified travel providers including Aviasales, Booking.com, and Airalo eSIM data.
+                Zero booking fees or hidden charges. We connect travelers directly to leading verified travel providers including Aviasales, Agoda, and Airalo eSIM data.
               </p>
             </div>
 
@@ -128,7 +128,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               Travel DuurDesh maintains strict editorial independence. Our travel recommendations, attraction guides, pilgrim checklists, and culinary reviews are researched objectively with the traveler’s best interest in mind.
             </p>
             <p>
-              <strong>Affiliate Partnerships:</strong> To maintain our website as a 100% free resource for pilgrims and travelers worldwide, Travel DuurDesh participates in select affiliate marketing programs with trusted global providers (such as Aviasales, Booking.com, and Airalo). When you click an affiliate link and make a confirmed reservation or purchase, we may receive a modest referral commission at zero additional cost to you.
+              <strong>Affiliate Partnerships:</strong> To maintain our website as a 100% free resource for pilgrims and travelers worldwide, Travel DuurDesh participates in select affiliate marketing programs with trusted global providers (such as Aviasales, Agoda, and Airalo). When you click an affiliate link and make a confirmed reservation or purchase, we may receive a modest referral commission at zero additional cost to you.
             </p>
             <p>
               We never inflate prices, alter rankings for commercial compensation, or recommend inferior services. All outbound affiliate links are clearly labeled and handled with full transparency.

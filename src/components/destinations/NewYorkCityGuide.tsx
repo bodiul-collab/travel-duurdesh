@@ -19,9 +19,11 @@ import {
   CheckCircle2,
   Train,
   Landmark,
-  Camera
+  Camera,
+  ExternalLink
 } from 'lucide-react';
 import { CurrencyConfig } from '../../types';
+import { buildAgodaSearchUrl } from '../../data/affiliateConfig';
 
 interface NewYorkCityGuideProps {
   currency?: CurrencyConfig;
@@ -235,12 +237,21 @@ export const NewYorkCityGuide: React.FC<NewYorkCityGuideProps> = ({
           </div>
         </div>
 
-        <div className="pt-2">
+        <div className="pt-2 flex flex-wrap gap-3">
+          <a
+            href={buildAgodaSearchUrl({ destination: 'New York' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-xs font-bold text-white bg-[#0969E8] hover:bg-[#0756C2] px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
+          >
+            <span>Search NYC Hotels on Agoda</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
           <button
             onClick={() => onNavigate?.('hotels')}
             className="inline-flex items-center gap-2 text-xs font-bold text-[#0969E8] hover:text-[#071B49] bg-white border border-gray-200 px-4 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
+            <span>Explore Travel DuurDesh Hotels Guide</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -365,13 +376,15 @@ export const NewYorkCityGuide: React.FC<NewYorkCityGuideProps> = ({
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
 
-          <button
-            onClick={() => onNavigate?.('hotels')}
+          <a
+            href={buildAgodaSearchUrl({ destination: 'New York' })}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0969E8] bg-white border border-gray-200 hover:border-[#0969E8] px-4 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer"
           >
-            <span>[See Hotels Page]</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+            <span>Hotels on Agoda</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
 
           <button
             onClick={() => onNavigate?.('food')}
@@ -414,12 +427,15 @@ export const NewYorkCityGuide: React.FC<NewYorkCityGuideProps> = ({
           >
             Search Flights to NYC
           </button>
-          <button
-            onClick={() => onNavigate?.('hotels')}
-            className="bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
+          <a
+            href={buildAgodaSearchUrl({ destination: 'New York' })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 bg-[#FFB800] hover:bg-[#e0a200] text-[#071B49] font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
           >
-            Find NYC Hotels
-          </button>
+            <span>Find NYC Hotels on Agoda</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
       </section>
 

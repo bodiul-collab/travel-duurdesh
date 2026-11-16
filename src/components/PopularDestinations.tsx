@@ -10,10 +10,12 @@ import {
   Sparkles,
   MapPin,
   Eye,
-  Plane
+  Plane,
+  Building2
 } from 'lucide-react';
 import { Destination, CurrencyConfig } from '../types';
 import { getTranslation, TranslationKey } from '../data/translations';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface PopularDestinationsProps {
   destinations: Destination[];
@@ -244,6 +246,18 @@ export const PopularDestinations: React.FC<PopularDestinationsProps> = ({
                         <span>View Flights</span>
                       </button>
                     </div>
+
+                    <a
+                      href={buildAgodaSearchUrl({ destination: dest.name })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-1.5 bg-[#EAF2FB] hover:bg-[#d8e9fc] text-[#0969E8] text-xs font-bold py-2 rounded-xl transition-colors"
+                      title={`Search hotels in ${dest.name} on Agoda`}
+                    >
+                      <Building2 className="w-3.5 h-3.5" />
+                      <span>Book {dest.name} Hotels on Agoda</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   </div>
                 </div>
               </motion.article>

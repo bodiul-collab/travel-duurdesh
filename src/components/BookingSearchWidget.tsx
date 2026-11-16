@@ -15,6 +15,7 @@ import { getTranslation, TranslationKey } from '../data/translations';
 import { LocationAutocompleteInput } from './LocationAutocompleteInput';
 import { DatePickerPopover } from './DatePickerPopover';
 import { buildAviasalesRouteUrl } from '../utils/aviasales';
+import { buildAgodaSearchUrl } from '../data/affiliateConfig';
 
 interface BookingSearchWidgetProps {
   selectedLanguage: string;
@@ -154,6 +155,23 @@ export const BookingSearchWidget: React.FC<BookingSearchWidgetProps> = ({
               <Sparkles className="w-3.5 h-3.5 text-[#0969E8]" />
               <span>Direct Flight Deals (737968)</span>
             </a>
+          ) : activeTab === 'hotels' ? (
+            <a
+              href={buildAgodaSearchUrl({
+                destination: toLocation,
+                checkIn: checkInDate,
+                checkOut: checkOutDate,
+                adults,
+                children,
+                rooms
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-auto hidden sm:flex items-center gap-1.5 text-xs text-[#0969E8] font-bold bg-[#EAF2FB] hover:bg-[#d8e9fc] px-3 py-1.5 rounded-full whitespace-nowrap transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#0969E8]" />
+              <span>Search Hotel Deals on Agoda</span>
+            </a>
           ) : (
             <div className="ml-auto hidden md:flex items-center gap-1 text-xs text-[#21B96F] font-semibold bg-[#21B96F]/10 px-3 py-1 rounded-full whitespace-nowrap">
               <Sparkles className="w-3 h-3" />
@@ -193,41 +211,43 @@ export const BookingSearchWidget: React.FC<BookingSearchWidgetProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Standard Grid for Round Trip / One Way Flights, Hotels, Packages, Experiences */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-end">
-              {/* Origin Location with Direct Editable Input & Code Search */}
-              <div className="relative lg:col-span-3">
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5E6B82]">
-                    {activeTab === 'hotels' ? t('toWhere') : t('fromWhere')}
-                  </label>
-                  {activeTab === 'flights' && (
-                    <button
-                      type="button"
-                      onClick={handleSwapLocations}
-                      className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0969E8] hover:text-[#0759c5] transition-colors cursor-pointer"
-                      title="Swap departure and arrival"
-                    >
-                      <ArrowRightLeft className="w-3 h-3" />
-                      <span>Swap</span>
-                    </button>
-                  )}
+              {/* Origin Location with Direct Editable Input & Code Search (hidden on Hotels tab) */}
+              {activeTab !== 'hotels' && (
+                <div className="relative lg:col-span-3">
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5E6B82]">
+                      {t('fromWhere')}
+                    </label>
+                    {activeTab === 'flights' && (
+                      <button
+                        type="button"
+                        onClick={handleSwapLocations}
+                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0969E8] hover:text-[#0759c5] transition-colors cursor-pointer"
+                        title="Swap departure and arrival"
+                      >
+                        <ArrowRightLeft className="w-3 h-3" />
+                        <span>Swap</span>
+                      </button>
+                    )}
+                  </div>
+                  <LocationAutocompleteInput
+                    label=""
+                    value={fromLocation}
+                    onChange={(val) => setFromLocation(val)}
+                    placeholder="Airport code or city (e.g. DAC, JFK, LHR)"
+                    isDestination={false}
+                    type={activeTab}
+                  />
                 </div>
-                <LocationAutocompleteInput
-                  label=""
-                  value={fromLocation}
-                  onChange={(val) => setFromLocation(val)}
-                  placeholder="Airport code or city (e.g. DAC, JFK, LHR)"
-                  isDestination={false}
-                  type={activeTab}
-                />
-              </div>
+              )}
 
               {/* Destination Location with Direct Editable Input & Code Search */}
-              <div className="relative lg:col-span-3">
+              <div className={`relative ${activeTab === 'hotels' ? 'md:col-span-2 lg:col-span-6' : 'lg:col-span-3'}`}>
                 <LocationAutocompleteInput
-                  label={t('toWhere')}
+                  label={activeTab === 'hotels' ? 'Hotel City or Destination' : t('toWhere')}
                   value={toLocation}
                   onChange={(val) => setToLocation(val)}
-                  placeholder="Going to (e.g. JED, MED, DXB, Paris)"
+                  placeholder={activeTab === 'hotels' ? 'Where are you staying? (e.g. Makkah, Dubai, London)' : 'Going to (e.g. JED, MED, DXB, Paris)'}
                   isDestination={true}
                   type={activeTab}
                 />
@@ -382,6 +402,11 @@ export const BookingSearchWidget: React.FC<BookingSearchWidgetProps> = ({
                     <>
                       <Plane className="w-4 h-4" />
                       <span>View Flights</span>
+                    </>
+                  ) : activeTab === 'hotels' ? (
+                    <>
+                      <Building className="w-4 h-4" />
+                      <span>Search Hotels</span>
                     </>
                   ) : (
                     <>
