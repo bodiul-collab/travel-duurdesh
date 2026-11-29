@@ -93,6 +93,10 @@ export const AGODA_CITY_IDS: Record<string, number> = {
   durban: 7219,
   lagos: 20711,
   accra: 7100,
+  mauritius: 19226,
+  'mauritius island': 19226,
+  'port louis': 10181,
+  'rodrigues island': 102615,
 
   // Turkey & Caucasus
   istanbul: 14932,
@@ -433,7 +437,9 @@ const IATA_TO_AGODA_CITY_ID: Record<string, number> = {
   MUC: 16017,
   BER: 2366,
   ZRH: 16462,
-  VIE: 16582
+  VIE: 16582,
+  MRU: 19226,
+  RRG: 102615
 };
 
 const SORTED_AGODA_CITY_ENTRIES = Object.entries(AGODA_CITY_IDS).sort(

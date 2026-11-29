@@ -2645,6 +2645,16 @@ export const GLOBAL_AIRPORTS: AirportOption[] = [
     region: 'Africa',
     countryCode: 'DZ',
     aliases: ['algiers', 'alg', 'houari boumediene', 'algeria']
+  },
+  {
+    code: 'MRU',
+    city: 'Mauritius',
+    country: 'Mauritius',
+    name: 'Sir Seewoosagur Ramgoolam International Airport',
+    region: 'Africa',
+    countryCode: 'MU',
+    isPopular: true,
+    aliases: ['mauritius', 'mauritius island', 'port louis', 'mru', 'plaisance', 'grand baie', 'flic en flac', 'indian ocean']
   }
 ];
 
@@ -2689,10 +2699,15 @@ export function searchAirports(
 
   const seen = new Set<string>();
 
+  const commaParts = clean.includes(',') ? clean.split(',').map((s) => s.trim()).filter(Boolean) : [];
+  const cityBeforeComma = commaParts[0] || '';
+  const countryAfterComma = commaParts[1] || '';
+
   for (const airport of baseList) {
     const code = airport.code.toLowerCase();
     const city = airport.city.toLowerCase();
     const country = airport.country.toLowerCase();
+    const cityCountry = `${city}, ${country}`;
     const name = airport.name.toLowerCase();
     const aliases = (airport.aliases || []).map((a) => a.toLowerCase());
 
@@ -2702,10 +2717,18 @@ export function searchAirports(
     } else if (code.startsWith(clean)) {
       prefixCodeMatches.push(airport);
       seen.add(airport.code);
-    } else if (city === clean) {
+    } else if (
+      city === clean ||
+      cityCountry === clean ||
+      (cityBeforeComma && city === cityBeforeComma && (!countryAfterComma || country.startsWith(countryAfterComma)))
+    ) {
       exactCityMatches.push(airport);
       seen.add(airport.code);
-    } else if (city.startsWith(clean)) {
+    } else if (
+      city.startsWith(clean) ||
+      cityCountry.startsWith(clean) ||
+      (cityBeforeComma && city.startsWith(cityBeforeComma) && (!countryAfterComma || country.startsWith(countryAfterComma)))
+    ) {
       prefixCityMatches.push(airport);
       seen.add(airport.code);
     } else if (aliases.some((alias) => alias === clean || alias.startsWith(clean))) {

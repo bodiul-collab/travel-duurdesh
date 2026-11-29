@@ -45,7 +45,10 @@ export async function fetchAviasalesPlaces(
   query: string,
   signal?: AbortSignal
 ): Promise<AviasalesPlace[]> {
-  const clean = query.trim().toLowerCase();
+  const rawClean = query.trim().toLowerCase();
+  const clean = rawClean.includes(',') && rawClean.split(',')[0].trim().length >= 2
+    ? rawClean.split(',')[0].trim()
+    : rawClean;
   if (clean.length < 2) return [];
 
   // 1. Check cache first
@@ -144,7 +147,7 @@ export function mapPlaceToAirportOption(place: AviasalesPlace): AirportOption {
     ['MY', 'SG', 'TH', 'ID', 'JP', 'KR', 'CN', 'VN', 'PH', 'AU', 'NZ', 'TW', 'HK', 'MO'].includes(cc)
   ) {
     region = 'Asia-Pacific';
-  } else if (['EG', 'MA', 'ZA', 'KE', 'NG', 'ET', 'TN', 'GH', 'DZ'].includes(cc)) {
+  } else if (['EG', 'MA', 'ZA', 'KE', 'NG', 'ET', 'TN', 'GH', 'DZ', 'MU', 'SC', 'TZ', 'RW', 'UG', 'SN', 'MG', 'NA', 'BW'].includes(cc)) {
     region = 'Africa';
   }
 
