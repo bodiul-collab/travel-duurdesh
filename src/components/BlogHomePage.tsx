@@ -45,6 +45,12 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
 
   const featuredPost: BlogPost = BLOG_POSTS[0];
 
+  const formatUpdatedLabel = (isoDate: string) => {
+    const parsed = new Date(`${isoDate}T00:00:00Z`);
+    if (Number.isNaN(parsed.getTime())) return `Updated ${isoDate}`;
+    return `Updated ${parsed.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+  };
+
   const handleOpenArticle = (post: BlogPost) => {
     onNavigate(`blog/${post.categorySlug}/${post.slug}`);
   };
@@ -209,7 +215,7 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-[#64748B]" />
-                        <span>Updated Sep 2026</span>
+                        <span>{formatUpdatedLabel(featuredPost.lastUpdatedDate)}</span>
                       </div>
                     </div>
                   </div>
@@ -315,7 +321,9 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
                         <span>Read Guide</span>
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </button>
-                      <span className="text-[11px] text-[#94A3B8]">Updated Sep 2026</span>
+                      <span className="text-[11px] text-[#94A3B8]">
+                        {formatUpdatedLabel(post.lastUpdatedDate)}
+                      </span>
                     </div>
                   </div>
                 </article>

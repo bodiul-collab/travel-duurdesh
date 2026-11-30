@@ -95,7 +95,8 @@ const BLOG: SitemapUrl[] = [
   { loc: `${DOMAIN}/blog/travel-guides/kuala-lumpur-travel-guide`, lastmod: TODAY, changefreq: 'weekly', priority: '0.90' },
   { loc: `${DOMAIN}/blog/travel-guides/london-travel-guide`, lastmod: TODAY, changefreq: 'weekly', priority: '0.90' },
   { loc: `${DOMAIN}/blog/travel-guides/istanbul-travel-guide`, lastmod: TODAY, changefreq: 'weekly', priority: '0.90' },
-  { loc: `${DOMAIN}/blog/travel-guides/singapore-travel-guide`, lastmod: TODAY, changefreq: 'weekly', priority: '0.90' }
+  { loc: `${DOMAIN}/blog/travel-guides/singapore-travel-guide`, lastmod: TODAY, changefreq: 'weekly', priority: '0.90' },
+  { loc: `${DOMAIN}/blog/travel-tips/cooking-while-traveling-airbnb-vacation-rental`, lastmod: TODAY, changefreq: 'weekly', priority: '0.90' }
 ];
 
 function buildUrlsetXml(urls: SitemapUrl[]): string {

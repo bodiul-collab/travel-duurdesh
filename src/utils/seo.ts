@@ -877,6 +877,119 @@ export const SEO_PAGES: Record<string, RouteSEOConfig> = {
       }
     ]
   },
+  'blog-cooking-while-traveling': {
+    title: 'Cooking While Traveling: Easy Airbnb Meals | Travel DuurDesh',
+    description: 'Learn how to enjoy cooking while traveling in an Airbnb or vacation rental with kitchen checks, easy meal ideas, halal tips, and recipes from Noakhali Kitchen.',
+    canonicalUrl: `${BASE_URL}/blog/travel-tips/cooking-while-traveling-airbnb-vacation-rental`,
+    ogType: 'article',
+    ogImage: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1600&q=85',
+    jsonLd: [
+      ORGANIZATION_SCHEMA,
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Travel & Food Blog', item: `${BASE_URL}/blog` },
+          { '@type': 'ListItem', position: 3, name: 'Travel Tips', item: `${BASE_URL}/blog` },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: 'Cooking While Traveling: How to Make Easy Meals in an Airbnb or Vacation Rental',
+            item: `${BASE_URL}/blog/travel-tips/cooking-while-traveling-airbnb-vacation-rental`
+          }
+        ]
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: 'Cooking While Traveling: How to Make Easy Meals in an Airbnb or Vacation Rental',
+        description: 'Learn how to enjoy cooking while traveling in an Airbnb or vacation rental with kitchen checks, easy meal ideas, halal tips, and recipes from Noakhali Kitchen.',
+        image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1600&q=85',
+        author: {
+          '@type': 'Organization',
+          name: 'Travel DuurDesh Editorial Team',
+          url: BASE_URL
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Travel DuurDesh',
+          logo: {
+            '@type': 'ImageObject',
+            url: `${BASE_URL}/favicon.svg`
+          }
+        },
+        datePublished: '2026-11-30',
+        dateModified: '2026-11-30',
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': `${BASE_URL}/blog/travel-tips/cooking-while-traveling-airbnb-vacation-rental`
+        }
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Can I cook in an Airbnb?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'In many Airbnb listings and vacation apartments, guests can prepare meals when a kitchen or kitchenette is included and permitted under the property’s house rules. Permission to cook depends on the individual property and its published Amenities and House Rules.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Does every Airbnb have a kitchen?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'No. Not every Airbnb or vacation rental includes a kitchen. Entire apartments commonly include full kitchens, whereas private rooms or studio stays may offer no cooking facilities or only a mini-fridge and kettle.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'What should I check before booking an apartment?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Check whether the kitchen is private or shared, confirm refrigerator, freezer, and stove or cooktop availability, verify pots, pans, plates, and utensils, inspect House Rules for cooking restrictions, and message the host if anything is unclear.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Is cooking while traveling cheaper than eating out?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Sometimes, though it is not guaranteed. Savings depend on accommodation pricing, local grocery costs, trip length, and dining habits.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'How can Muslim travelers find halal ingredients?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Muslim travelers can read ingredient labels carefully, look for recognized halal-certified supermarket products where available, ask local stores about meat sourcing, and rely on verifiable whole foods like eggs, fish, lentils, rice, vegetables, and fruit.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Where can I find Bengali recipes while traveling?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Travelers can visit Noakhali Kitchen (https://www.noakhalikitchen.com/), a separate recipe website featuring Bengali cooking and traditional home-style recipe inspiration.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'What are some easy meals to prepare in a vacation rental?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Easy vacation rental meals include eggs with toast, rice with vegetables and simple protein, vegetable pasta, chicken or vegetable wraps, simple lentil or vegetable soups, quick one-pot meals, and a homemade family dinner.'
+            }
+          }
+        ]
+      }
+    ]
+  },
   '404': {
     title: 'Page Not Found (404) | Travel DuurDesh',
     description: 'The requested page could not be found on Travel DuurDesh. Return to our homepage or explore our destination guides, flights, hotels, and Umrah resources.',

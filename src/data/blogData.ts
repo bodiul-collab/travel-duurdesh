@@ -304,6 +304,40 @@ export const SINGAPORE_ARTICLE: BlogPost = {
   tags: ['Singapore', 'Travel Guides', 'Marina Bay', 'Gardens by the Bay', 'Sentosa', 'Chinatown', 'Kampong Glam', 'Halal Food', 'MRT Transit']
 };
 
+export const COOKING_WHILE_TRAVELING_ARTICLE: BlogPost = {
+  slug: 'cooking-while-traveling-airbnb-vacation-rental',
+  categorySlug: 'travel-tips',
+  categoryName: 'Travel Tips',
+  title: 'Cooking While Traveling: How to Make Easy Meals in an Airbnb or Vacation Rental',
+  metaTitle: 'Cooking While Traveling: Easy Airbnb Meals | Travel DuurDesh',
+  metaDescription: 'Learn how to enjoy cooking while traveling in an Airbnb or vacation rental with kitchen checks, easy meal ideas, halal tips, and recipes from Noakhali Kitchen.',
+  canonicalUrl: 'https://www.travelduurdesh.com/blog/travel-tips/cooking-while-traveling-airbnb-vacation-rental',
+  summary: 'A practical guide to cooking while traveling in an Airbnb, holiday apartment, or vacation rental—covering pre-booking kitchen checks, essential groceries, easy meals, halal ingredient tips, host etiquette, a 3-day meal plan, and recipe inspiration from Noakhali Kitchen.',
+  author: {
+    name: 'Travel DuurDesh Editorial Team',
+    role: 'Editorial Team',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
+  },
+  publishedDate: '2026-11-30',
+  lastUpdatedDate: '2026-11-30',
+  readingTime: '12 min read',
+  heroImage: {
+    url: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1600&q=85',
+    alt: 'Traveler preparing fresh ingredients for an easy homemade meal in a modern Airbnb vacation rental kitchen',
+    caption: 'Preparing fresh ingredients in a bright vacation apartment kitchen makes cooking while traveling relaxed and enjoyable'
+  },
+  tags: [
+    'Cooking While Traveling',
+    'Airbnb Kitchen',
+    'Vacation Rental Cooking',
+    'Easy Meals While Traveling',
+    'Halal Food While Traveling',
+    'Bengali Recipes',
+    'Travel Tips',
+    'Noakhali Kitchen'
+  ]
+};
+
 export const BLOG_POSTS: BlogPost[] = [
   UMRAH_FIRST_TIME_ARTICLE,
   UMRAH_PACKING_ARTICLE,
@@ -314,7 +348,8 @@ export const BLOG_POSTS: BlogPost[] = [
   KUALA_LUMPUR_ARTICLE,
   LONDON_ARTICLE,
   ISTANBUL_ARTICLE,
-  SINGAPORE_ARTICLE
+  SINGAPORE_ARTICLE,
+  COOKING_WHILE_TRAVELING_ARTICLE
 ];
 
 
