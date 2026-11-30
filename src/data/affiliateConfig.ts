@@ -849,6 +849,7 @@ export const AMAZON_UMRAH_LINKS = [
   { asin: 'B07XwHEto', url: 'https://link.amazon/B07XwHEto', title: 'Ahram Heavy-Duty Ihram Belt & Anti-Theft Money Pouch' },
   { asin: 'B05Oo5Uez', url: 'https://link.amazon/B05Oo5Uez', title: 'Genuine Halal Leather Tawaf Shoes / Islam Mest Slippers' },
   { asin: 'B07QPP7lp', url: 'https://link.amazon/B07QPP7lp', title: 'VRURC 20,000mAh Power Bank with Built-in Cables & Wall Plug' },
+  { asin: 'B0hNYmGiG', url: 'https://link.amazon/B0hNYmGiG', title: 'INIU 20,000mAh Ultra-Compact 22.5W Fast-Charging Power Bank' },
   { asin: 'B0dDBZxyL', url: 'https://link.amazon/B0dDBZxyL', title: 'SURE LOCK TSA-Approved Luggage Cable Locks (2-Pack)' },
 ] as const;
 

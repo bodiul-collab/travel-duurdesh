@@ -149,6 +149,15 @@ export const RECOMMENDED_AMAZON_PRODUCTS: AmazonProductRecommendation[] = [
     benefits: ['Built-in folding AC plug & cables', '20,000mAh capacity (4-5 phone charges)', 'Digital LED battery level percentage screen']
   },
   {
+    id: 'prod-iniu-power-bank',
+    name: 'INIU 20,000mAh Ultra-Compact 22.5W Fast-Charging Power Bank',
+    category: 'Power & Connectivity',
+    description: 'Ultra-compact 20,000mAh portable charger delivering 22.5W high-speed USB-C PD charging in a remarkably slim pocket footprint—ideal for long prayer hours and airport layovers without bulky weight.',
+    amazonUrl: 'https://link.amazon/B0hNYmGiG',
+    badge: 'Ultra-Compact 22.5W',
+    benefits: ['Compact 20,000mAh pocket-friendly size', '22.5W fast USB-C PD & multi-device charging', 'Airline carry-on compliant backup battery']
+  },
+  {
     id: 'prod-surelock-tsa',
     name: 'SURE LOCK TSA-Approved Luggage Cable Locks (2-Pack)',
     category: 'Luggage & Security',
@@ -224,6 +233,7 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
   { id: 'ele-2', category: 'Electronics', label: 'Multi-outlet international travel power strip & multi-USB hub', tier: 'essential', note: 'Charge multiple smartphones, battery banks, and devices simultaneously', amazonUrl: 'https://link.amazon/B0drFcXhz', amazonLabel: 'Multi-Outlet Travel Power Strip' },
   { id: 'ele-3', category: 'Electronics', label: 'Type G UK-style 3-pin plug adapter (standard in Saudi Arabia)', tier: 'essential', note: 'Saudi Arabia uses 220V/230V 60Hz Type G sockets' },
   { id: 'ele-4', category: 'Electronics', label: 'High-capacity portable power bank (built-in cables & AC wall plug)', tier: 'useful', note: 'Essential for long days inside the Haram; keeps phone charged without carrying extra wires', amazonUrl: 'https://link.amazon/B07QPP7lp', amazonLabel: 'VRURC 20,000mAh Power Bank' },
+  { id: 'ele-6', category: 'Electronics', label: 'Ultra-compact 20,000mAh fast-charging portable power bank (22.5W)', tier: 'useful', note: 'Slim high-capacity backup charger easy to slip into a day bag or waist pouch', amazonUrl: 'https://link.amazon/B0hNYmGiG', amazonLabel: 'INIU 20,000mAh Power Bank' },
   { id: 'ele-5', category: 'Electronics', label: 'Earphones or headphones for calls and audio listening', tier: 'useful' },
 
   // Travel Accessories
@@ -602,10 +612,10 @@ export const UmrahPackingChecklistArticlePage: React.FC<UmrahPackingChecklistArt
               </div>
 
               <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-                To help you prepare with confidence, our editorial team has curated these 10 practical Umrah pilgrimage essentials—from complete men&apos;s Ihram sets and anti-theft security belts to pocket UV umbrellas, authentic step-by-step Dua flashcards, portable Wudhu bottles, halal leather Tawaf slippers, travel power strips, and high-capacity portable power banks—readily accessible via Amazon with fast global delivery.
+                To help you prepare with confidence, our editorial team has curated these 11 practical Umrah pilgrimage essentials—from complete men&apos;s Ihram sets and anti-theft security belts to pocket UV umbrellas, authentic step-by-step Dua flashcards, portable Wudhu bottles, halal leather Tawaf slippers, travel power strips, and high-capacity portable power banks—readily accessible via Amazon with fast global delivery.
               </p>
 
-              {/* 10 Curated Products Grid */}
+              {/* 11 Curated Products Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 {RECOMMENDED_AMAZON_PRODUCTS.map((prod, idx) => (
                   <div
