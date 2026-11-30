@@ -882,7 +882,7 @@ export const SEO_PAGES: Record<string, RouteSEOConfig> = {
     description: 'Learn how to enjoy cooking while traveling in an Airbnb or vacation rental with kitchen checks, easy meal ideas, halal tips, and recipes from Noakhali Kitchen.',
     canonicalUrl: `${BASE_URL}/blog/travel-tips/cooking-while-traveling-airbnb-vacation-rental`,
     ogType: 'article',
-    ogImage: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1600&q=85',
+    ogImage: `${BASE_URL}/assets/aistudio/image_2c69f66a.png`,
     jsonLd: [
       ORGANIZATION_SCHEMA,
       {
@@ -905,7 +905,7 @@ export const SEO_PAGES: Record<string, RouteSEOConfig> = {
         '@type': 'BlogPosting',
         headline: 'Cooking While Traveling: How to Make Easy Meals in an Airbnb or Vacation Rental',
         description: 'Learn how to enjoy cooking while traveling in an Airbnb or vacation rental with kitchen checks, easy meal ideas, halal tips, and recipes from Noakhali Kitchen.',
-        image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1600&q=85',
+        image: `${BASE_URL}/assets/aistudio/image_2c69f66a.png`,
         author: {
           '@type': 'Organization',
           name: 'Travel DuurDesh Editorial Team',
@@ -984,6 +984,119 @@ export const SEO_PAGES: Record<string, RouteSEOConfig> = {
             acceptedAnswer: {
               '@type': 'Answer',
               text: 'Easy vacation rental meals include eggs with toast, rice with vegetables and simple protein, vegetable pasta, chicken or vegetable wraps, simple lentil or vegetable soups, quick one-pot meals, and a homemade family dinner.'
+            }
+          }
+        ]
+      }
+    ]
+  },
+  'blog-halal-food-while-traveling': {
+    title: 'Halal Food While Traveling: Global Guide | Travel DuurDesh',
+    description: 'Find halal food while traveling abroad with restaurant questions, halal certification tips, grocery shopping advice, Airbnb meal ideas, and home-style recipes.',
+    canonicalUrl: `${BASE_URL}/blog/travel-tips/halal-food-while-traveling`,
+    ogType: 'article',
+    ogImage: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=85',
+    jsonLd: [
+      ORGANIZATION_SCHEMA,
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Travel & Food Blog', item: `${BASE_URL}/blog` },
+          { '@type': 'ListItem', position: 3, name: 'Travel Tips', item: `${BASE_URL}/blog` },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: 'Halal Food While Traveling: How to Find Halal Meals Around the World',
+            item: `${BASE_URL}/blog/travel-tips/halal-food-while-traveling`
+          }
+        ]
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: 'Halal Food While Traveling: How to Find Halal Meals Around the World',
+        description: 'Find halal food while traveling abroad with restaurant questions, halal certification tips, grocery shopping advice, Airbnb meal ideas, and home-style recipes.',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=85',
+        author: {
+          '@type': 'Organization',
+          name: 'Travel DuurDesh Editorial Team',
+          url: BASE_URL
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Travel DuurDesh',
+          logo: {
+            '@type': 'ImageObject',
+            url: `${BASE_URL}/favicon.svg`
+          }
+        },
+        datePublished: '2026-11-30',
+        dateModified: '2026-11-30',
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': `${BASE_URL}/blog/travel-tips/halal-food-while-traveling`
+        }
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'How can I find halal food in another country?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Check official halal certification portals where available, map out halal grocers and neighborhood restaurants before departure, contact venues directly to verify suppliers, and ask local Muslim communities or hotels for guidance.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'How do I check whether a restaurant is halal-certified?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Look for a current certificate issued by a recognizable halal certification authority, confirm the issuing organization and scope, and ask staff directly whether the entire kitchen is certified.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Is vegetarian food always halal?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'No. Vegetarian dishes may still be cooked with alcohol, animal-derived cheese enzymes, gelatin, lard, meat stocks, or shared fryers and grills, so ingredients and preparation should always be checked.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Can Muslim travelers cook halal meals in Airbnb apartments?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes, when the rental includes a usable kitchen and permits cooking under its house rules. Confirm kitchen equipment ahead of booking, shop for verified ingredients, and clean shared utensils thoroughly.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'What halal snacks can I take when traveling?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Dates, nuts, dried fruit, plain oat bars, and sealed packaged snacks with verified ingredient labels travel well, provided they comply with airline carry-on rules and destination customs laws.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'How can I find Bengali recipes while abroad?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Travelers can visit Noakhali Kitchen (https://www.noakhalikitchen.com/), an independent recipe website featuring Bengali recipes and home-style cooking inspiration.'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'What should I do if I cannot find a halal restaurant nearby?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Shop at local supermarkets for fresh fruit, vegetables, eggs, bread, rice, lentils, and verified packaged items, or cook simple meals in self-catering accommodation.'
             }
           }
         ]

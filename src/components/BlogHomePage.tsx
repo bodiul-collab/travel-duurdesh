@@ -283,7 +283,7 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({
                       src={post.heroImage.url}
                       alt={post.heroImage.alt}
                       loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute top-3 left-3">
                       <span className="bg-[#071B49]/90 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-md">

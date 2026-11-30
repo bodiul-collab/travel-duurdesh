@@ -322,9 +322,9 @@ export const COOKING_WHILE_TRAVELING_ARTICLE: BlogPost = {
   lastUpdatedDate: '2026-11-30',
   readingTime: '12 min read',
   heroImage: {
-    url: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1600&q=85',
-    alt: 'Traveler preparing fresh ingredients for an easy homemade meal in a modern Airbnb vacation rental kitchen',
-    caption: 'Preparing fresh ingredients in a bright vacation apartment kitchen makes cooking while traveling relaxed and enjoyable'
+    url: '/assets/aistudio/image_2c69f66a.png',
+    alt: 'Home cook smiling behind a marble kitchen island with fresh ingredients, cooktop, and Noakhali Kitchen sign on the wall',
+    caption: 'Warm home-style cooking inspiration with Noakhali Kitchen makes preparing meals in an Airbnb or vacation apartment feel welcoming'
   },
   tags: [
     'Cooking While Traveling',
@@ -334,6 +334,41 @@ export const COOKING_WHILE_TRAVELING_ARTICLE: BlogPost = {
     'Halal Food While Traveling',
     'Bengali Recipes',
     'Travel Tips',
+    'Noakhali Kitchen'
+  ]
+};
+
+export const HALAL_FOOD_TRAVEL_ARTICLE: BlogPost = {
+  slug: 'halal-food-while-traveling',
+  categorySlug: 'travel-tips',
+  categoryName: 'Travel Tips',
+  title: 'Halal Food While Traveling: How to Find Halal Meals Around the World',
+  metaTitle: 'Halal Food While Traveling: Global Guide | Travel DuurDesh',
+  metaDescription: 'Find halal food while traveling abroad with restaurant questions, halal certification tips, grocery shopping advice, Airbnb meal ideas, and home-style recipes.',
+  canonicalUrl: 'https://www.travelduurdesh.com/blog/travel-tips/halal-food-while-traveling',
+  summary: 'A practical Muslim travel food guide for finding halal meals abroad—covering advance restaurant research, certification standards, key questions to ask, supermarket label reading, vacation apartment cooking, travel snacks, and Bengali recipe inspiration from Noakhali Kitchen.',
+  author: {
+    name: 'Travel DuurDesh Editorial Team',
+    role: 'Editorial Team',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
+  },
+  publishedDate: '2026-11-30',
+  lastUpdatedDate: '2026-11-30',
+  readingTime: '12 min read',
+  heroImage: {
+    url: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=85',
+    alt: 'Freshly prepared grilled proteins, grains, and colorful seasonal vegetables served for a wholesome travel meal',
+    caption: 'Planning ahead helps Muslim travelers discover nourishing halal meals and familiar home cooking around the world'
+  },
+  tags: [
+    'Halal Food While Traveling',
+    'Finding Halal Food Abroad',
+    'Halal Travel Tips',
+    'Halal Restaurants Overseas',
+    'Muslim Travel Food Guide',
+    'Halal Grocery Shopping',
+    'Halal Food in Airbnb',
+    'Bengali Recipes While Traveling',
     'Noakhali Kitchen'
   ]
 };
@@ -349,7 +384,8 @@ export const BLOG_POSTS: BlogPost[] = [
   LONDON_ARTICLE,
   ISTANBUL_ARTICLE,
   SINGAPORE_ARTICLE,
-  COOKING_WHILE_TRAVELING_ARTICLE
+  COOKING_WHILE_TRAVELING_ARTICLE,
+  HALAL_FOOD_TRAVEL_ARTICLE
 ];
 
 

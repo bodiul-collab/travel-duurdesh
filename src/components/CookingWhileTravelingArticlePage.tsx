@@ -237,7 +237,7 @@ export const CookingWhileTravelingArticlePage: React.FC<
           <img
             src={post.heroImage.url}
             alt={post.heroImage.alt}
-            className="w-full h-64 sm:h-96 object-cover"
+            className="w-full h-64 sm:h-[420px] object-cover object-center"
           />
           <figcaption className="p-3 sm:p-4 text-xs text-[#5E6B82] bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span>{post.heroImage.caption}</span>

@@ -39,7 +39,8 @@ import { LondonTravelGuideArticlePage } from './components/LondonTravelGuideArti
 import { IstanbulTravelGuideArticlePage } from './components/IstanbulTravelGuideArticlePage';
 import { SingaporeTravelGuideArticlePage } from './components/SingaporeTravelGuideArticlePage';
 import { CookingWhileTravelingArticlePage } from './components/CookingWhileTravelingArticlePage';
-import { ALULA_ARTICLE, BLOG_POSTS, COOKING_WHILE_TRAVELING_ARTICLE, DUBAI_ARTICLE, ISTANBUL_ARTICLE, KUALA_LUMPUR_ARTICLE, LONDON_ARTICLE, MADINAH_ARTICLE, MAKKAH_ARTICLE, SINGAPORE_ARTICLE, UMRAH_FIRST_TIME_ARTICLE, UMRAH_PACKING_ARTICLE } from './data/blogData';
+import { HalalFoodWhileTravelingArticlePage } from './components/HalalFoodWhileTravelingArticlePage';
+import { ALULA_ARTICLE, BLOG_POSTS, COOKING_WHILE_TRAVELING_ARTICLE, DUBAI_ARTICLE, HALAL_FOOD_TRAVEL_ARTICLE, ISTANBUL_ARTICLE, KUALA_LUMPUR_ARTICLE, LONDON_ARTICLE, MADINAH_ARTICLE, MAKKAH_ARTICLE, SINGAPORE_ARTICLE, UMRAH_FIRST_TIME_ARTICLE, UMRAH_PACKING_ARTICLE } from './data/blogData';
 import { applySEO, SEO_PAGES } from './utils/seo';
 import { AffiliateRedirectModal } from './components/AffiliateRedirectModal';
 import { QuickViewModal } from './components/QuickViewModal';
@@ -363,6 +364,8 @@ export default function App() {
         applySEO(SEO_PAGES['blog-singapore']);
       } else if (activePage.includes('cooking-while-traveling-airbnb-vacation-rental')) {
         applySEO(SEO_PAGES['blog-cooking-while-traveling']);
+      } else if (activePage.includes('halal-food-while-traveling')) {
+        applySEO(SEO_PAGES['blog-halal-food-while-traveling']);
       } else if (activePage.includes('makkah-travel-guide-first-time-visitors')) {
         applySEO(SEO_PAGES['blog-makkah']);
       } else {
@@ -605,6 +608,11 @@ export default function App() {
         ) : activePage.includes('cooking-while-traveling-airbnb-vacation-rental') ? (
           <CookingWhileTravelingArticlePage
             post={COOKING_WHILE_TRAVELING_ARTICLE}
+            onNavigate={handleNavigate}
+          />
+        ) : activePage.includes('halal-food-while-traveling') ? (
+          <HalalFoodWhileTravelingArticlePage
+            post={HALAL_FOOD_TRAVEL_ARTICLE}
             onNavigate={handleNavigate}
           />
         ) : activePage.startsWith('blog/') ? (
