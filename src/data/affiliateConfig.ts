@@ -844,6 +844,7 @@ export const AMAZON_UMRAH_LINKS = [
   { asin: 'B0cnxiwI5', url: 'https://link.amazon/B0cnxiwI5', title: "Premium Microfiber Men's Ihram Garment Set with Secure Belt" },
   { asin: 'B0fhBm3se', url: 'https://link.amazon/B0fhBm3se', title: 'BAODINI Mini Pocket Travel Umbrella with UV Sun Protection' },
   { asin: 'B01obMPrx', url: 'https://link.amazon/B01obMPrx', title: 'Step-by-Step Umrah Dua Cards & Pocket Prayer Guide' },
+  { asin: 'B0bwgg7Lm', url: 'https://link.amazon/B0bwgg7Lm', title: 'Step-by-Step Umrah Guide Book in English and Arabic: Essentials Dua from the Quran & Sunnah' },
   { asin: 'B0gn0mqvl', url: 'https://link.amazon/B0gn0mqvl', title: 'My Wudhu Companion Portable Wudhu Bottle & Drip-Free Sprayer' },
   { asin: 'B0drFcXhz', url: 'https://link.amazon/B0drFcXhz', title: 'Multi-Outlet International Travel Power Strip & Multi-USB Hub' },
   { asin: 'B07XwHEto', url: 'https://link.amazon/B07XwHEto', title: 'Ahram Heavy-Duty Ihram Belt & Anti-Theft Money Pouch' },

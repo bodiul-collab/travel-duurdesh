@@ -34,7 +34,9 @@ import {
   PhoneCall,
   Car,
   Scale,
-  ExternalLink
+  ExternalLink,
+  BookOpen,
+  ShoppingCart
 } from 'lucide-react';
 import { CURRENCIES } from '../data/travelData';
 import { CurrencyConfig } from '../types';
@@ -983,31 +985,85 @@ export const TravelToolsPage: React.FC<TravelToolsPageProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             {Object.keys(checklist).map((item) => {
               const isChecked = checklist[item];
+              const isUmrahBookItem = item === 'Pocket Quran & Dua Supplication Book';
               return (
                 <div
                   key={item}
                   onClick={() => toggleChecklistItem(item)}
-                  className={`flex items-center gap-3 p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
+                  className={`flex items-center justify-between gap-2.5 p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
                     isChecked
                       ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
                       : 'bg-[#F8FAFC] border-gray-200 text-[#071B49] hover:bg-gray-100'
                   }`}
                 >
-                  <div
-                    className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
-                      isChecked
-                        ? 'bg-emerald-600 border-emerald-600 text-white'
-                        : 'border-gray-300 bg-white'
-                    }`}
-                  >
-                    {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
+                        isChecked
+                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                          : 'border-gray-300 bg-white'
+                      }`}
+                    >
+                      {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </div>
+                    <span className={`text-xs font-semibold ${isChecked ? 'line-through opacity-75' : ''}`}>
+                      {item}
+                    </span>
                   </div>
-                  <span className={`text-xs font-semibold ${isChecked ? 'line-through opacity-75' : ''}`}>
-                    {item}
-                  </span>
+                  {isUmrahBookItem && (
+                    <a
+                      href="https://link.amazon/B0bwgg7Lm"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      title="View Step-by-Step Umrah Guide Book (English & Arabic) on Amazon"
+                      className="inline-flex items-center gap-1 bg-[#FF9900] hover:bg-[#e68a00] text-[#111111] font-bold text-[10px] px-2.5 py-1 rounded-lg transition-colors shrink-0 shadow-2xs"
+                    >
+                      <ShoppingCart className="w-3 h-3" />
+                      <span>Amazon</span>
+                    </a>
+                  )}
                 </div>
               );
             })}
+          </div>
+
+          {/* Recommended Umrah Guide Book (Amazon Partner Link) */}
+          <div className="bg-gradient-to-br from-[#F0F7FF] to-[#EAF2FB] rounded-2xl p-5 border border-[#D0E6FF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0969E8] bg-white px-2.5 py-0.5 rounded-full border border-[#D0E6FF]">
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Recommended Umrah Companion Book</span>
+              </div>
+              <h4 className="text-sm sm:text-base font-bold text-[#071B49]">
+                Step-by-Step Umrah Guide Book in English &amp; Arabic
+              </h4>
+              <p className="text-xs text-[#475569] leading-relaxed">
+                Essential Duas from the Quran &amp; Sunnah with clear step-by-step instructions for Ihram, Tawaf, Sa&apos;i, and daily supplications—compact to pack alongside your travel documents.
+              </p>
+              <p className="text-[11px] text-[#64748B]">
+                Affiliate notice: Purchases through this Amazon link may earn a small commission at no extra cost to you.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 shrink-0">
+              <a
+                href="https://link.amazon/B0bwgg7Lm"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-[#FF9900] hover:bg-[#e68a00] text-[#111111] font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-xs hover:shadow transition-all"
+              >
+                <ShoppingCart className="w-4 h-4 text-black" />
+                <span>View Book on Amazon</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={() => onNavigate?.('blog/umrah-travel/what-to-pack-for-umrah')}
+                className="text-[11px] font-bold text-[#0969E8] hover:underline text-center cursor-pointer"
+              >
+                See All 11 Amazon Umrah Essentials &rarr;
+              </button>
+            </div>
           </div>
 
           {/* Packing Light Advice Box */}
